@@ -12,6 +12,17 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       lowercase: true,
+      unique: true,
+      sparse: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    passwordHash: {
+      type: String,
+      select: false,
       default: null,
     },
     preferredLanguage: {
@@ -25,6 +36,7 @@ const userSchema = new mongoose.Schema(
     },
   },
   {
+    timestamps: true,
     versionKey: false,
   }
 );
