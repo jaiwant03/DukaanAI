@@ -1332,12 +1332,6 @@
     margin-left: 0;
     transform: none;
   }
-
-  .faq-phone-stage .showcase-phone {
-    width: 100%;
-    max-width: 348px;
-    min-height: 465px;
-  }
 }
 
 /* ---------- Landing Keyframes ---------- */
@@ -3873,6 +3867,12 @@
 }
 
 @media (max-width: 640px) {
+  .faq-phone-stage .showcase-phone {
+    width: 100%;
+    max-width: 348px;
+    min-height: 485px;
+  }
+
   .faq-list-header {
     border-radius: 16px;
     padding: 10px 14px;
