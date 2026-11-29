@@ -556,10 +556,10 @@
 
 .showcase-pointer-curve {
   position: absolute;
-  right: -36px;
-  bottom: -16px;
-  width: 52px;
-  height: 24px;
+  right: -26px;
+  bottom: -6px;
+  width: 38px;
+  height: 18px;
   pointer-events: none;
 }
 
