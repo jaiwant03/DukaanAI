@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatINR } from '../utils/formatters';
 import AnimatedNumber from './AnimatedNumber';
+import LandingShoppingCartSvg from './LandingShoppingCartSvg';
 
 /**
  * Interactive-styled tilted smartphone showcase with floating dark & light cards
