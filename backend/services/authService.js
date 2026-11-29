@@ -46,6 +46,8 @@ async function createSessionForUser(user, business, rememberMe = false) {
 async function signup({
   fullName,
   shopName,
+  businessCategory,
+  location,
   email,
   phone = '',
   password,
@@ -55,6 +57,8 @@ async function signup({
 }) {
   const cleanName = String(fullName || '').trim();
   const cleanShop = String(shopName || '').trim();
+  const cleanCategory = String(businessCategory || '').trim() || 'Grocery & Provision Store';
+  const cleanLocation = String(location || '').trim() || 'India';
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = String(phone || '').trim();
 
@@ -101,8 +105,8 @@ async function signup({
   try {
     business = await Business.create({
       shopName: cleanShop,
-      businessCategory: 'Grocery & Provision Store',
-      location: 'India',
+      businessCategory: cleanCategory,
+      location: cleanLocation,
       currency: 'INR',
       currencySymbol: '₹',
       isDemo: false,

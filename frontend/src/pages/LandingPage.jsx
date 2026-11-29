@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -15,7 +15,6 @@ import {
   Layers,
   Lightbulb,
   Mail,
-  Menu,
   Mic,
   Package,
   Send,
@@ -29,6 +28,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { formatINR } from '../utils/formatters';
+import PublicNavbar from '../components/PublicNavbar';
 
 const HERO_SIX_HIGHLIGHTS = [
   { icon: Mic, label: 'Voice-Based Sales Recording' },
@@ -213,14 +213,27 @@ const INFO_MODALS = {
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { overview } = useStore();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('home');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [previewStep, setPreviewStep] = useState(2);
   const [heroEmail, setHeroEmail] = useState('');
   const [infoModalKey, setInfoModalKey] = useState(null);
+
+  useEffect(() => {
+    const targetId = location.state?.scrollTo;
+    if (!targetId) return;
+    setActiveNav(targetId);
+    const timer = setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [location.state]);
 
   const handleHeroEmailSubmit = (e) => {
     e.preventDefault();
@@ -235,7 +248,6 @@ export default function LandingPage() {
 
   const scrollToSection = (id) => {
     setActiveNav(id);
-    setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -258,116 +270,7 @@ export default function LandingPage() {
   return (
     <div className="landing-page">
       {/* 1. Clean White Sticky Navbar */}
-      <header className="saas-navbar">
-        <div className="saas-nav-inner">
-          <button
-            type="button"
-            className="saas-brand"
-            onClick={() => scrollToSection('home')}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-          >
-            <span className="saas-brand-mark" aria-hidden="true">
-              <ShoppingBag size={20} strokeWidth={2.3} />
-            </span>
-            <span className="saas-brand-text">DukaanAI</span>
-          </button>
-
-          <nav className="saas-nav-links" aria-label="Landing navigation">
-            {[
-              { id: 'home', label: 'Home' },
-              { id: 'features', label: 'Features' },
-              { id: 'how-it-works', label: 'How It Works' },
-              { id: 'benefits', label: 'Benefits' },
-              { id: 'faq', label: 'FAQ' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`saas-nav-link ${activeNav === item.id ? 'active' : ''}`}
-                onClick={() => scrollToSection(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="saas-nav-actions">
-            {isAuthenticated ? (
-              <Link to="/app" className="btn btn-primary btn-pill-sm">
-                Open Chatbot
-                <ArrowRight size={15} />
-              </Link>
-            ) : (
-              <>
-                <Link to="/login" className="btn btn-secondary btn-pill-sm">
-                  Login
-                </Link>
-                <Link to="/signup" className="btn btn-primary btn-pill-sm">
-                  Get Started
-                  <ArrowRight size={15} />
-                </Link>
-              </>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm saas-mobile-menu-btn"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="saas-mobile-drawer">
-            <button type="button" className="saas-nav-link" onClick={() => scrollToSection('home')}>
-              Home
-            </button>
-            <button
-              type="button"
-              className="saas-nav-link"
-              onClick={() => scrollToSection('features')}
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              className="saas-nav-link"
-              onClick={() => scrollToSection('how-it-works')}
-            >
-              How It Works
-            </button>
-            <button
-              type="button"
-              className="saas-nav-link"
-              onClick={() => scrollToSection('benefits')}
-            >
-              Benefits
-            </button>
-            <button type="button" className="saas-nav-link" onClick={() => scrollToSection('faq')}>
-              FAQ
-            </button>
-            <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
-              {isAuthenticated ? (
-                <Link to="/app" className="btn btn-primary btn-pill-sm" style={{ flex: 1 }}>
-                  Open Chatbot
-                </Link>
-              ) : (
-                <>
-                  <Link to="/login" className="btn btn-secondary btn-pill-sm" style={{ flex: 1 }}>
-                    Login
-                  </Link>
-                  <Link to="/signup" className="btn btn-primary btn-pill-sm" style={{ flex: 1 }}>
-                    Get Started
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
+      <PublicNavbar activeNav={activeNav} onSectionSelect={scrollToSection} isLanding />
 
       {/* 2. Hero Section */}
       <section id="home" className="hero-section">
