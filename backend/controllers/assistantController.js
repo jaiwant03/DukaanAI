@@ -9,6 +9,7 @@ const { getAiStatus, enhanceParseWithOptionalAi } = require('../services/optiona
 const processCommand = asyncHandler(async (req, res) => {
   const { command = '', inputSource = 'text', useOptionalAi = false } = req.body;
   const trimmed = String(command || '').trim();
+  const businessId = req.auth.businessId;
 
   if (!trimmed) {
     throw new AppError(
@@ -19,7 +20,7 @@ const processCommand = asyncHandler(async (req, res) => {
   }
 
   let aiNote = null;
-  const products = await inventoryService.listProducts();
+  const products = await inventoryService.listProducts({ businessId });
 
   if (useOptionalAi) {
     const aiAttempt = await enhanceParseWithOptionalAi(trimmed, products);
@@ -50,7 +51,7 @@ const processCommand = asyncHandler(async (req, res) => {
   }
 
   if (parsed.intent === 'QUESTION') {
-    const answerResult = await questionService.answerBusinessQuestion(parsed);
+    const answerResult = await questionService.answerBusinessQuestion(parsed, { businessId });
     return res.json({
       success: true,
       type: 'QUESTION_ANSWER',
@@ -66,6 +67,7 @@ const processCommand = asyncHandler(async (req, res) => {
       items: parsed.items,
       spokenCommand: trimmed,
       inputSource,
+      businessId,
     });
 
     return res.json({
@@ -78,30 +80,23 @@ const processCommand = asyncHandler(async (req, res) => {
     });
   }
 
-  throw new AppError(
-    'Unsupported command intent.',
-    400,
-    'UNSUPPORTED_COMMAND'
-  );
+  throw new AppError('Unsupported command intent.', 400, 'UNSUPPORTED_COMMAND');
 });
 
 const processQuestion = asyncHandler(async (req, res) => {
   const rawQuestion = req.body.question ?? req.body.command ?? '';
   const trimmed = String(rawQuestion || '').trim();
+  const businessId = req.auth.businessId;
 
   if (!trimmed) {
-    throw new AppError(
-      'Please enter or speak a business question.',
-      400,
-      'EMPTY_QUESTION'
-    );
+    throw new AppError('Please enter or speak a business question.', 400, 'EMPTY_QUESTION');
   }
 
-  const products = await inventoryService.listProducts();
+  const products = await inventoryService.listProducts({ businessId });
   const parsed = parseCommand(trimmed, products);
 
   if (parsed.status === 'PARSED' && parsed.intent === 'QUESTION') {
-    const answerResult = await questionService.answerBusinessQuestion(parsed);
+    const answerResult = await questionService.answerBusinessQuestion(parsed, { businessId });
     return res.json({
       success: true,
       type: 'QUESTION_ANSWER',
@@ -123,8 +118,8 @@ const getAssistantStatus = asyncHandler(async (_req, res) => {
   });
 });
 
-const testOptionalAi = asyncHandler(async (_req, res) => {
-  const products = await inventoryService.listProducts();
+const testOptionalAi = asyncHandler(async (req, res) => {
+  const products = await inventoryService.listProducts({ businessId: req.auth.businessId });
   const result = await enhanceParseWithOptionalAi('I sold 1 rice packet', products);
   res.json({
     success: result.available,

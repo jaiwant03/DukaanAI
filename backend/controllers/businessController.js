@@ -1,24 +1,28 @@
 const asyncHandler = require('../utils/asyncHandler');
 const Business = require('../models/Business');
 const User = require('../models/User');
-const { getPrimaryBusiness } = require('../services/inventoryService');
+const { sanitizeUser } = require('../services/authService');
 
-const getBusinessSettings = asyncHandler(async (_req, res) => {
-  const business = await getPrimaryBusiness();
-  const user = await User.findOne().sort({ createdAt: 1 }).lean();
+const getBusinessSettings = asyncHandler(async (req, res) => {
+  const [business, user] = await Promise.all([
+    Business.findById(req.auth.businessId).lean(),
+    User.findById(req.auth.userId).lean(),
+  ]);
 
   res.json({
     success: true,
     data: {
       business,
-      user,
+      user: sanitizeUser(user),
     },
   });
 });
 
 const updateBusinessSettings = asyncHandler(async (req, res) => {
-  const business = await getPrimaryBusiness();
-  const user = await User.findOne().sort({ createdAt: 1 });
+  const [business, user] = await Promise.all([
+    Business.findById(req.auth.businessId),
+    User.findById(req.auth.userId),
+  ]);
 
   const allowedBusinessFields = ['shopName', 'businessCategory', 'location'];
   for (const field of allowedBusinessFields) {
@@ -31,6 +35,9 @@ const updateBusinessSettings = asyncHandler(async (req, res) => {
   if (user) {
     if (req.body.ownerName !== undefined && String(req.body.ownerName).trim()) {
       user.name = String(req.body.ownerName).trim();
+    }
+    if (req.body.phone !== undefined) {
+      user.phone = String(req.body.phone).trim();
     }
     if (
       req.body.preferredLanguage !== undefined &&
@@ -46,7 +53,7 @@ const updateBusinessSettings = asyncHandler(async (req, res) => {
     message: 'Store settings updated.',
     data: {
       business,
-      user,
+      user: sanitizeUser(user),
     },
   });
 });
