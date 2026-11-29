@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Mic,
   MicOff,
+  Package,
+  Receipt,
   RotateCcw,
   Send,
   Sparkles,
   Trash2,
+  TrendingUp,
   Volume2,
   VolumeX,
   XCircle,
@@ -22,11 +27,45 @@ import TransactionPreviewCard from '../components/TransactionPreviewCard';
 import AlertBanner from '../components/AlertBanner';
 
 const SUGGESTED_PROMPTS = [
-  { label: "Record today's sales", mode: 'guide' },
-  { label: 'Check my inventory', mode: 'send', command: 'Check my inventory' },
-  { label: 'Show my total sales', mode: 'send', command: 'What are my total sales today?' },
-  { label: 'Calculate my profit', mode: 'send', command: 'How much gross profit did I make today?' },
-  { label: 'Which products need restocking?', mode: 'send', command: 'Which products need restocking?' },
+  {
+    label: "Record today's sales",
+    subtitle: 'Log multi-item customer bills via voice or text',
+    icon: Mic,
+    tone: 'blue',
+    mode: 'guide',
+  },
+  {
+    label: 'Check my inventory',
+    subtitle: 'Inspect live units remaining across SKUs',
+    icon: Package,
+    tone: 'sky',
+    mode: 'send',
+    command: 'Check my inventory',
+  },
+  {
+    label: 'Show my total sales',
+    subtitle: 'View confirmed bills & revenue for today',
+    icon: Receipt,
+    tone: 'indigo',
+    mode: 'send',
+    command: 'What are my total sales today?',
+  },
+  {
+    label: 'Calculate my profit',
+    subtitle: 'Real gross profit after product purchase cost',
+    icon: TrendingUp,
+    tone: 'emerald',
+    mode: 'send',
+    command: 'How much gross profit did I make today?',
+  },
+  {
+    label: 'Which products need restocking?',
+    subtitle: 'Find staples at or below reorder threshold',
+    icon: AlertTriangle,
+    tone: 'amber',
+    mode: 'send',
+    command: 'Which products need restocking?',
+  },
 ];
 
 const QUICK_SALE_SAMPLE = 'I sold 5 packets of rice and 3 litres of cooking oil.';
@@ -441,19 +480,23 @@ export default function ChatbotPage() {
       {/* Slim Top Bar */}
       <div className="chat-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <strong style={{ fontSize: '0.96rem', color: '#0f172a' }}>
+          <strong style={{ fontSize: '0.98rem', fontWeight: 800, color: '#0f172a' }}>
             {business?.shopName || 'DukaanAI Store'}
           </strong>
           {business?.isDemo && <span className="badge badge-blue">Demo Store</span>}
           <button
             type="button"
-            className="badge badge-neutral tabular-nums"
-            style={{ border: 'none', cursor: 'pointer' }}
+            className="chat-live-overview-pill tabular-nums"
             onClick={() => navigate('/app/insights')}
             title="View Business Insights"
           >
-            Today: {formatINR(today.revenue)} · {today.transactionCount}{' '}
-            {today.transactionCount === 1 ? 'sale' : 'sales'} · Profit {formatINR(today.grossProfit)}
+            <span className="live-pulse-dot" />
+            <span>
+              Today: {formatINR(today.revenue)} · {today.transactionCount}{' '}
+              {today.transactionCount === 1 ? 'sale' : 'sales'} ·{' '}
+              <span style={{ color: '#059669' }}>Profit {formatINR(today.grossProfit)}</span>
+            </span>
+            <ArrowRight size={13} color="#2563eb" />
           </button>
         </div>
 
@@ -471,7 +514,7 @@ export default function ChatbotPage() {
 
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className={`chat-voice-pill ${autoSpeak ? 'enabled' : ''}`}
             onClick={() => {
               if (autoSpeak) stopSpeaking();
               setAutoSpeak(!autoSpeak);
@@ -484,11 +527,11 @@ export default function ChatbotPage() {
           {messages.length > 0 && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn btn-secondary btn-sm"
               onClick={handleClearConversation}
               title="Clear current conversation"
             >
-              <Trash2 size={15} />
+              <Trash2 size={14} />
               Clear
             </button>
           )}
@@ -502,35 +545,51 @@ export default function ChatbotPage() {
         ) : messages.length === 0 ? (
           <div className="chat-welcome-hero">
             <div className="chat-welcome-badge">
-              <Sparkles size={24} />
+              <Sparkles size={26} />
             </div>
-            <h1 style={{ fontSize: '1.85rem', fontWeight: 800, marginBottom: 8 }}>
+            <h1 style={{ fontSize: '1.95rem', fontWeight: 850, letterSpacing: '-0.03em', marginBottom: 8 }}>
               Hello! Welcome to DukaanAI.
             </h1>
-            <p style={{ fontSize: '1.02rem', color: '#64748b' }}>
-              Your smart retail assistant is ready. What would you like to manage today?
+            <p style={{ fontSize: '1rem', color: '#64748b', maxWidth: 540, margin: '0 auto' }}>
+              Your voice-first retail assistant for{' '}
+              <strong style={{ color: '#0f172a' }}>{business?.shopName || 'your store'}</strong> is
+              ready. Pick an option below or speak a transaction.
             </p>
 
             <div className="suggested-prompts-grid">
-              {SUGGESTED_PROMPTS.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  className="suggested-prompt-btn"
-                  onClick={() => handleSuggestedPrompt(item)}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {SUGGESTED_PROMPTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className="lux-prompt-card"
+                    onClick={() => handleSuggestedPrompt(item)}
+                  >
+                    <div className="lux-prompt-left">
+                      <span className={`lux-prompt-icon ${item.tone}`} aria-hidden="true">
+                        <Icon size={18} />
+                      </span>
+                      <div>
+                        <div className="lux-prompt-title">{item.label}</div>
+                        <div className="lux-prompt-sub">{item.subtitle}</div>
+                      </div>
+                    </div>
+                    <ArrowRight size={16} className="lux-prompt-arrow" />
+                  </button>
+                );
+              })}
             </div>
 
-            <div style={{ marginTop: 18 }}>
+            <div style={{ marginTop: 22 }}>
               <button
                 type="button"
-                className="quick-prompt-chip"
+                className="lux-sample-chip"
                 onClick={() => sendCommandToAssistant(QUICK_SALE_SAMPLE, 'text')}
               >
-                Sample transaction: &ldquo;{QUICK_SALE_SAMPLE}&rdquo;
+                <Sparkles size={14} color="#4f46e5" />
+                <span>Try sample transaction: &ldquo;{QUICK_SALE_SAMPLE}&rdquo;</span>
+                <ArrowRight size={14} />
               </button>
             </div>
           </div>
@@ -680,6 +739,26 @@ export default function ChatbotPage() {
             onDismiss={() => setComposerError('')}
           />
 
+          {messages.length > 0 && (
+            <div className="chat-quick-bar" aria-label="Quick assistant actions">
+              {SUGGESTED_PROMPTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className="chat-quick-pill"
+                    disabled={isTyping}
+                    onClick={() => handleSuggestedPrompt(item)}
+                  >
+                    <Icon size={13} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <form className="chat-input-bar" onSubmit={handleFormSubmit}>
             <input
               type="text"
@@ -703,16 +782,16 @@ export default function ChatbotPage() {
               title={isListening ? 'Stop voice recognition' : 'Speak voice command'}
               aria-label={isListening ? 'Stop voice recognition' : 'Start voice recognition'}
             >
-              {isListening ? <MicOff size={19} /> : <Mic size={19} />}
+              {isListening ? <MicOff size={18} /> : <Mic size={18} />}
             </button>
 
             <button
               type="submit"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-sm composer-send-btn"
               disabled={isTyping || !inputText.trim()}
               aria-label="Send command"
             >
-              <Send size={16} />
+              <Send size={15} />
               Send
             </button>
           </form>

@@ -92,12 +92,15 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
               style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
               onClick={handleNewChat}
             >
-              <span className="saas-brand-mark" aria-hidden="true">
+              <span className="saas-brand-mark workspace-brand-mark" aria-hidden="true">
                 <Mic size={18} strokeWidth={2.4} />
               </span>
-              <span className="saas-brand-text" style={{ fontSize: '1.12rem' }}>
-                DukaanAI
-              </span>
+              <div style={{ textAlign: 'left' }}>
+                <span className="saas-brand-text" style={{ fontSize: '1.14rem', display: 'block', lineHeight: 1.1 }}>
+                  DukaanAI
+                </span>
+                <span className="workspace-brand-sub">Smart Retail Suite</span>
+              </div>
             </button>
 
             {mobileOpen && (
@@ -117,8 +120,10 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
             className="btn btn-primary btn-sm workspace-new-chat-btn"
             onClick={handleNewChat}
           >
-            <Plus size={16} />
-            New Chat
+            <span className="new-chat-plus-badge" aria-hidden="true">
+              <Plus size={14} strokeWidth={2.6} />
+            </span>
+            <span>New Chat</span>
           </button>
         </div>
 
@@ -163,7 +168,7 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
 
           <div>
             <div className="sidebar-section-label">Business Operations</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <button
                 type="button"
                 className={`nav-item ${location.pathname === '/app' ? 'active' : ''}`}
@@ -173,7 +178,9 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
                 }}
               >
                 <span className="nav-item-left">
-                  <Mic size={17} />
+                  <span className="nav-item-icon">
+                    <Mic size={16} />
+                  </span>
                   <span>Chatbot Assistant</span>
                 </span>
               </button>
@@ -192,7 +199,9 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
                     }}
                   >
                     <span className="nav-item-left">
-                      <Icon size={17} />
+                      <span className="nav-item-icon">
+                        <Icon size={16} />
+                      </span>
                       <span>{item.label}</span>
                     </span>
                     {item.path === '/app/inventory' && lowStockCount > 0 && (
