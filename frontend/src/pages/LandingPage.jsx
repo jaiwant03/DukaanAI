@@ -276,6 +276,8 @@ const HOW_STEPS = [
 const PLAN_CARDS = [
   {
     badge: '',
+    tierLabel: 'Single Counter',
+    icon: Store,
     name: 'Starter',
     desc: 'Ideal for neighborhood kirana shops and single counters replacing manual registers with voice billing.',
     price: '499',
@@ -295,6 +297,8 @@ const PLAN_CARDS = [
   },
   {
     badge: 'Most Popular',
+    tierLabel: 'Scaling Retail AI',
+    icon: TrendingUp,
     name: 'Growth',
     desc: 'Designed for scaling kirana, medical, and general stores needing multi-language voice AI and live profit clarity.',
     price: '1499',
@@ -316,6 +320,8 @@ const PLAN_CARDS = [
   },
   {
     badge: 'High Velocity',
+    tierLabel: 'Multi-Counter SLA',
+    icon: ShieldCheck,
     name: 'Professional',
     desc: 'Full-suite operational control for busy supermarkets, pharmacies, and multi-counter retail merchants.',
     price: '3999',
@@ -1528,45 +1534,60 @@ export default function LandingPage() {
         </div>
 
         <div className="pricing-grid">
-          {PLAN_CARDS.map((plan) => (
-            <div key={plan.name} className={`pricing-card ${plan.popular ? 'popular' : ''}`}>
-              {plan.badge && <span className="popular-badge">{plan.badge}</span>}
-              <h3 className="plan-name">{plan.name}</h3>
-              <p className="plan-desc">{plan.desc}</p>
-
-              <div className="plan-pricing-area">
-                <div className="plan-price-row">
-                  <span className="plan-price">
-                    <span>{plan.prefix !== undefined ? plan.prefix : '₹'}</span>
-                    <AnimatedNumber value={Number(plan.price)} duration={900} />
-                    {plan.suffix || ''}
+          {PLAN_CARDS.map((plan) => {
+            const PlanIcon = plan.icon;
+            return (
+              <div key={plan.name} className={`pricing-card ${plan.popular ? 'popular' : ''}`}>
+                {plan.badge && <span className="popular-badge">{plan.badge}</span>}
+                <div className="plan-card-head">
+                  <span className="plan-tier-icon" aria-hidden="true">
+                    <PlanIcon size={19} strokeWidth={2.2} />
                   </span>
-                  <span className="plan-unit">{plan.unit}</span>
-                </div>
-                <div className="plan-sub">{plan.sub}</div>
-              </div>
-
-              <Link
-                to={isAuthenticated ? '/app' : plan.to}
-                state={isAuthenticated ? undefined : { selectedPlan: plan.name }}
-                className={`btn btn-pill plan-cta ${
-                  plan.popular ? 'plan-cta-popular' : 'plan-cta-outline'
-                }`}
-              >
-                {plan.cta}
-                <ArrowRight size={15} />
-              </Link>
-
-              <div className="plan-features-list">
-                {plan.features.map((feat) => (
-                  <div key={feat} className="plan-feature-item">
-                    <Check size={15} color="#0284c7" strokeWidth={2.6} style={{ flexShrink: 0 }} />
-                    <span>{feat}</span>
+                  <div className="plan-title-group">
+                    <span className="plan-tier-eyebrow">{plan.tierLabel}</span>
+                    <h3 className="plan-name">{plan.name}</h3>
                   </div>
-                ))}
+                </div>
+                <p className="plan-desc">{plan.desc}</p>
+
+                <div className="plan-pricing-area">
+                  <div className="plan-price-row">
+                    <span className="plan-price">
+                      <span className="plan-currency">
+                        {plan.prefix !== undefined ? plan.prefix : '₹'}
+                      </span>
+                      <AnimatedNumber value={Number(plan.price)} duration={900} />
+                      {plan.suffix || ''}
+                    </span>
+                    <span className="plan-unit">{plan.unit}</span>
+                  </div>
+                  <div className="plan-sub">{plan.sub}</div>
+                </div>
+
+                <Link
+                  to={isAuthenticated ? '/app' : plan.to}
+                  state={isAuthenticated ? undefined : { selectedPlan: plan.name }}
+                  className={`btn btn-pill plan-cta ${
+                    plan.popular ? 'plan-cta-popular' : 'plan-cta-outline'
+                  }`}
+                >
+                  {plan.cta}
+                  <ArrowRight size={15} />
+                </Link>
+
+                <div className="plan-features-list">
+                  {plan.features.map((feat) => (
+                    <div key={feat} className="plan-feature-item">
+                      <span className="plan-check-badge" aria-hidden="true">
+                        <Check size={12} strokeWidth={2.8} />
+                      </span>
+                      <span>{feat}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
