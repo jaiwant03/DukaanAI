@@ -5,8 +5,11 @@ const {
   getAssistantStatus,
   testOptionalAi,
 } = require('../controllers/assistantController');
+const { requireAuth } = require('../middleware/authMiddleware');
 
 const router = express.Router();
+
+router.use(requireAuth);
 
 router.post('/command', processCommand);
 router.post('/question', processQuestion);
