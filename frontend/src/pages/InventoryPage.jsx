@@ -54,6 +54,8 @@ export default function InventoryPage() {
   });
 
   const lowStockCount = products.filter((p) => p.isLowStock).length;
+  const healthyStockCount = Math.max(0, products.length - lowStockCount);
+  const totalUnits = products.reduce((sum, p) => sum + (Number(p.availableStock) || 0), 0);
 
   const handleSaveProduct = async (payload) => {
     if (modalState.product) {
@@ -101,23 +103,29 @@ export default function InventoryPage() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button
-            type="button"
-            className={`btn btn-sm ${viewMode === 'catalog' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setViewMode('catalog')}
-          >
-            <Package size={15} />
-            Products ({products.length})
-          </button>
-          <button
-            type="button"
-            className={`btn btn-sm ${viewMode === 'movements' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setViewMode('movements')}
-          >
-            <History size={15} />
-            Movement Log
-          </button>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="lux-seg-tabs" role="tablist" aria-label="Inventory views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'catalog'}
+              className={`lux-seg-tab ${viewMode === 'catalog' ? 'active' : ''}`}
+              onClick={() => setViewMode('catalog')}
+            >
+              <Package size={15} />
+              Products ({products.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'movements'}
+              className={`lux-seg-tab ${viewMode === 'movements' ? 'active' : ''}`}
+              onClick={() => setViewMode('movements')}
+            >
+              <History size={15} />
+              Movement Log
+            </button>
+          </div>
           <button
             type="button"
             className="btn btn-primary btn-sm"
@@ -128,6 +136,50 @@ export default function InventoryPage() {
           </button>
         </div>
       </div>
+
+      <section className="lux-summary-strip" aria-label="Inventory summary">
+        <div className="lux-summary-tile">
+          <div>
+            <div className="lux-summary-label">Total Products</div>
+            <div className="lux-summary-val tabular-nums">{products.length} SKUs</div>
+          </div>
+          <span className="kpi-icon-pill" style={{ background: '#eff6ff', color: '#2563eb' }}>
+            <Package size={18} />
+          </span>
+        </div>
+
+        <div className="lux-summary-tile">
+          <div>
+            <div className="lux-summary-label">Total Stock Units</div>
+            <div className="lux-summary-val tabular-nums">{totalUnits.toLocaleString('en-IN')}</div>
+          </div>
+          <span className="kpi-icon-pill" style={{ background: '#ecfdf5', color: '#059669' }}>
+            <ArrowUpCircle size={18} />
+          </span>
+        </div>
+
+        <div className="lux-summary-tile">
+          <div>
+            <div className="lux-summary-label">Healthy / Low Stock</div>
+            <div className="lux-summary-val tabular-nums">
+              <span style={{ color: '#059669' }}>{healthyStockCount}</span>
+              <span style={{ color: '#94a3b8', margin: '0 6px' }}>/</span>
+              <span style={{ color: lowStockCount > 0 ? '#d97706' : '#0f172a' }}>
+                {lowStockCount} alert
+              </span>
+            </div>
+          </div>
+          <span
+            className="kpi-icon-pill"
+            style={{
+              background: lowStockCount > 0 ? '#fffbeb' : '#f1f5f9',
+              color: lowStockCount > 0 ? '#d97706' : '#64748b',
+            }}
+          >
+            <AlertTriangle size={18} />
+          </span>
+        </div>
+      </section>
 
       {lowStockCount > 0 && (
         <div className="alert-banner alert-warning" style={{ marginTop: 0, marginBottom: 18 }}>
@@ -179,23 +231,23 @@ export default function InventoryPage() {
                 />
               </div>
 
-              <label
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={lowStockOnly}
-                  onChange={(e) => setLowStockOnly(e.target.checked)}
-                />
-                Low stock only
-              </label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className={`lux-filter-chip ${!lowStockOnly ? 'active' : ''}`}
+                  onClick={() => setLowStockOnly(false)}
+                >
+                  All Products ({products.length})
+                </button>
+                <button
+                  type="button"
+                  className={`lux-filter-chip ${lowStockOnly ? 'active' : ''}`}
+                  onClick={() => setLowStockOnly((v) => !v)}
+                >
+                  <AlertTriangle size={14} />
+                  Low Stock Only ({lowStockCount})
+                </button>
+              </div>
             </div>
           </div>
 

@@ -240,14 +240,15 @@ export default function SettingsPage() {
                   gap: 12,
                 }}
               >
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-                  <input
-                    type="checkbox"
-                    checked={autoSpeak}
-                    onChange={(e) => setAutoSpeak(e.target.checked)}
-                  />
-                  Automatically speak assistant replies
-                </label>
+                <button
+                  type="button"
+                  className={`lux-filter-chip ${autoSpeak ? 'active' : ''}`}
+                  onClick={() => setAutoSpeak(!autoSpeak)}
+                  aria-pressed={autoSpeak}
+                >
+                  <Volume2 size={14} />
+                  <span>{autoSpeak ? 'Auto-Speak Replies: On' : 'Auto-Speak Replies: Off'}</span>
+                </button>
 
                 <div style={{ display: 'flex', gap: 10 }}>
                   {ttsSupported && (
@@ -327,16 +328,24 @@ export default function SettingsPage() {
               </div>
 
               {healthInfo ? (
-                <div style={{ fontSize: '0.88rem', color: '#334155', display: 'grid', gap: 6 }}>
-                  <div>
-                    <strong>API Status:</strong> {healthInfo.status}
+                <div className="preview-summary-grid" style={{ marginTop: 4, marginBottom: 0 }}>
+                  <div className="preview-stat">
+                    <div className="preview-stat-label">API Status</div>
+                    <div className="preview-stat-value" style={{ fontSize: '1rem', color: '#059669' }}>
+                      {healthInfo.status}
+                    </div>
                   </div>
-                  <div>
-                    <strong>MongoDB:</strong> {healthInfo.database?.status || 'disconnected'} (
-                    {healthInfo.database?.name || 'dukaanai'})
+                  <div className="preview-stat">
+                    <div className="preview-stat-label">MongoDB</div>
+                    <div className="preview-stat-value" style={{ fontSize: '0.96rem' }}>
+                      {healthInfo.database?.status || 'disconnected'} ({healthInfo.database?.name || 'dukaanai'})
+                    </div>
                   </div>
-                  <div>
-                    <strong>Uptime:</strong> {healthInfo.uptimeSeconds ?? 0}s
+                  <div className="preview-stat">
+                    <div className="preview-stat-label">Uptime</div>
+                    <div className="preview-stat-value tabular-nums" style={{ fontSize: '1rem' }}>
+                      {healthInfo.uptimeSeconds ?? 0}s
+                    </div>
                   </div>
                 </div>
               ) : (
