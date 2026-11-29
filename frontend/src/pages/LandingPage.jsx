@@ -1333,9 +1333,9 @@ export default function LandingPage() {
           <div className="section-center-header">
             <span className="section-kicker">Architecture &amp; Flow</span>
             <h2 className="section-heading">
-              VOICE MAKES IT EFFORTLESS.
+              VOICE MAKES IT <span className="heading-blue-gradient">EFFORTLESS.</span>
               <br />
-              CONFIRMATION MAKES IT ACCURATE.
+              CONFIRMATION MAKES IT <span className="heading-blue-gradient">ACCURATE.</span>
             </h2>
             <p className="section-lead">
               Every spoken transaction flows through a verified deterministic pipeline before any
@@ -1391,7 +1391,7 @@ export default function LandingPage() {
           <h2 className="section-heading">
             Engineered to Solve Real
             <br />
-            Shop Counter Friction
+            Shop <span className="heading-blue-gradient">Counter Friction</span>
           </h2>
           <p className="section-lead">
             Every feature in DukaanAI directly eliminates manual notebook work and gives you
@@ -1458,7 +1458,7 @@ export default function LandingPage() {
         <div className="section-center-header">
           <span className="section-kicker">End-to-End Operational Pipeline</span>
           <h2 className="section-heading">
-            How DukaanAI Works
+            How <span className="heading-blue-gradient">DukaanAI Works</span>
             <br />
             From Day One
           </h2>
