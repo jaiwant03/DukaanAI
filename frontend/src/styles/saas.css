@@ -159,84 +159,192 @@
   scroll-margin-top: 72px;
 }
 
-.landing-section {
-  padding: 84px clamp(20px, 3.2vw, 52px);
-}
-
-.landing-section-alt {
-  background: var(--bg-canvas);
-  border-top: 1px solid var(--border-light);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.landing-inner {
+.ref-container {
+  max-width: 1400px;
   width: 100%;
-  max-width: none;
   margin: 0 auto;
+  padding: 0 clamp(20px, 3.2vw, 48px);
+  position: relative;
+  z-index: 2;
+}
+
+.ref-indigo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+  border: 1.5px solid #4f46e5 !important;
+  color: #ffffff !important;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.34);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ref-indigo-btn:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.44);
+}
+
+.btn-dark-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  background: #0f172a;
+  border: 1.5px solid #0f172a;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-dark-pill:hover {
+  background: #1e293b;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
 }
 
 .section-kicker {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: var(--accent-blue-soft);
-  color: var(--accent-blue);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 14px;
 }
 
 .section-heading {
   font-size: clamp(1.75rem, 3vw, 2.45rem);
-  font-weight: 800;
+  font-weight: 850;
   line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #0f172a;
   margin-bottom: 14px;
 }
 
 .section-lead {
-  font-size: 1.05rem;
-  color: var(--text-secondary);
+  font-size: 1.02rem;
+  color: #475569;
   max-width: 680px;
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .section-center-header {
   text-align: center;
-  max-width: 720px;
-  margin: 0 auto 48px;
+  max-width: 760px;
+  margin: 0 auto 44px;
 }
 
 .section-center-header .section-lead {
   margin: 0 auto;
 }
 
-/* ---------- Hero (Reference-Inspired Full-Screen Soft Ice-Blue Canvas) ---------- */
-.hero-section {
+/* ---------- Hero (Reference-Modelled Blueprint Canvas) ---------- */
+.home-hero-section {
+  width: 100%;
   position: relative;
-  min-height: calc(100vh - 72px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(18px, 2.5vh, 32px) clamp(20px, 3.2vw, 52px) clamp(18px, 2.5vh, 32px);
-  background: radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.95), transparent 55%),
-    radial-gradient(circle at 82% 28%, rgba(191, 219, 254, 0.45), transparent 52%),
-    linear-gradient(135deg, #f9fbff 0%, #eff5ff 48%, #e4eeff 100%);
+  background: radial-gradient(ellipse at 15% 15%, rgba(238, 242, 255, 0.92), transparent 52%),
+    radial-gradient(ellipse at 85% 42%, rgba(224, 242, 254, 0.78), transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(245, 243, 255, 0.85), transparent 70%),
+    #ffffff;
+  padding: clamp(32px, 4.2vw, 56px) 0 clamp(44px, 5vw, 72px);
   border-bottom: 1px solid #e2e8f0;
   overflow: hidden;
+  z-index: 1;
 }
 
-.hero-grid {
-  width: 100%;
-  max-width: none;
-  margin: auto 0;
+.hero-blueprint-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, rgba(56, 189, 248, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.085) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.75;
+}
+
+.hero-ambient-glow-center {
+  position: absolute;
+  top: 18%;
+  left: 30%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.08), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-ambient-glow-right {
+  position: absolute;
+  top: 8%;
+  right: -5%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.1), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-hero-grid {
   display: grid;
-  grid-template-columns: 1fr 1.04fr;
-  gap: clamp(24px, 3vw, 48px);
+  grid-template-columns: 1.06fr 1fr;
+  gap: clamp(28px, 3.2vw, 48px);
   align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.home-hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.home-hero-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #dbeafe;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 10px;
+  z-index: 4;
 }
 
 .hero-kicker-pill {
@@ -245,9 +353,9 @@
   gap: 8px;
   padding: 7px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #dbeafe;
-  color: #1e40af;
+  background: rgba(238, 242, 255, 0.92);
+  border: 1px solid #c7d2fe;
+  color: #4338ca;
   font-size: clamp(0.84rem, 0.92vw, 0.94rem);
   font-weight: 700;
   box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
