@@ -4,19 +4,22 @@
 
 /* ---------- Landing Navbar ---------- */
 .saas-navbar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 40;
-  background: rgba(255, 255, 255, 0.96);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.05);
 }
 
 .saas-nav-inner {
   width: 100%;
   max-width: none;
   margin: 0 auto;
-  padding: 13px clamp(20px, 4vw, 64px);
+  padding: 14px clamp(20px, 4vw, 64px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,15 +29,15 @@
 .saas-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   text-decoration: none;
   color: var(--text-primary);
 }
 
 .saas-brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: #ffffff;
   display: flex;
@@ -46,7 +49,7 @@
 .saas-brand-text {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 800;
-  font-size: 1.26rem;
+  font-size: 1.42rem;
   letter-spacing: -0.025em;
   color: #0f172a;
 }
@@ -54,7 +57,7 @@
 .saas-nav-links {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 34px;
 }
 
 .saas-nav-link {
@@ -62,7 +65,7 @@
   background: none;
   border: none;
   color: #334155;
-  font-size: 0.94rem;
+  font-size: 1.06rem;
   font-weight: 600;
   cursor: pointer;
   padding: 6px 2px;
@@ -88,7 +91,12 @@
 .saas-nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.saas-nav-actions .btn-pill-sm {
+  font-size: 0.98rem !important;
+  padding: 10px 22px !important;
 }
 
 .btn-pill {
@@ -98,7 +106,7 @@
 
 .btn-pill-sm {
   border-radius: 999px !important;
-  padding: 8px 18px !important;
+  padding: 9px 20px !important;
 }
 
 .saas-mobile-menu-btn {
@@ -133,7 +141,12 @@
 .landing-page {
   background: #ffffff;
   color: var(--text-primary);
-  overflow-x: hidden;
+  padding-top: 72px;
+  overflow-x: clip;
+}
+
+.landing-page section[id] {
+  scroll-margin-top: 72px;
 }
 
 .landing-section {
@@ -194,7 +207,7 @@
 /* ---------- Hero (Reference-Inspired Full-Screen Soft Ice-Blue Canvas) ---------- */
 .hero-section {
   position: relative;
-  min-height: calc(100vh - 65px);
+  min-height: calc(100vh - 72px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
