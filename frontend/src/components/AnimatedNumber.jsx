@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Smoothly counts from 0 (or current displayed value) up to `value` once visible in viewport.
+ * Smoothly counts from 0 up to `value` whenever visible in the viewport.
+ * Resets when scrolled completely out of view so revisiting sections replays the count-up.
  */
 export default function AnimatedNumber({
   value,
@@ -12,45 +13,69 @@ export default function AnimatedNumber({
   suffix = '',
   formatter = null,
   startImmediately = false,
+  replayOnScroll = true,
   className = '',
 }) {
   const numericTarget = Number.isFinite(Number(value)) ? Number(value) : 0;
   const spanRef = useRef(null);
   const currentValueRef = useRef(0);
-  const [hasEntered, setHasEntered] = useState(startImmediately);
+  const isInViewRef = useRef(startImmediately);
+  const lastCycleRef = useRef(0);
+  const [animState, setAnimState] = useState({
+    active: startImmediately,
+    cycle: startImmediately ? 1 : 0,
+  });
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    if (startImmediately || hasEntered) return undefined;
     const node = spanRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
-      setHasEntered(true);
+      isInViewRef.current = true;
+      setAnimState((prev) => (prev.active ? prev : { active: true, cycle: prev.cycle + 1 }));
       return undefined;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setHasEntered(true);
-          observer.disconnect();
+        const entry = entries[0];
+        if (!entry) return;
+
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.05) {
+          if (!isInViewRef.current) {
+            isInViewRef.current = true;
+            currentValueRef.current = 0;
+            setDisplayValue(0);
+            setAnimState((prev) => ({ active: true, cycle: prev.cycle + 1 }));
+          }
+          if (!replayOnScroll) {
+            observer.disconnect();
+          }
+        } else if (!entry.isIntersecting && replayOnScroll && isInViewRef.current) {
+          isInViewRef.current = false;
+          currentValueRef.current = 0;
+          setDisplayValue(0);
+          setAnimState((prev) => ({ active: false, cycle: prev.cycle }));
         }
       },
-      { threshold: 0.01, rootMargin: '40px 0px' }
+      { threshold: [0, 0.05], rootMargin: '-72px 0px 0px 0px' }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasEntered, startImmediately]);
+  }, [replayOnScroll]);
 
   useEffect(() => {
-    if (!hasEntered) return undefined;
+    if (!animState.active) return undefined;
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const fromValue = currentValueRef.current;
+    const isFreshEntry = animState.cycle !== lastCycleRef.current;
+    lastCycleRef.current = animState.cycle;
+    const fromValue = isFreshEntry ? 0 : currentValueRef.current;
+
     if (prefersReducedMotion || duration <= 0 || fromValue === numericTarget) {
       currentValueRef.current = numericTarget;
       setDisplayValue(numericTarget);
@@ -87,7 +112,7 @@ export default function AnimatedNumber({
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [hasEntered, numericTarget, duration, delay]);
+  }, [animState, numericTarget, duration, delay]);
 
   const formatted = formatter
     ? formatter(displayValue)
