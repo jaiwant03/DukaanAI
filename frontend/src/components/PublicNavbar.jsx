@@ -68,6 +68,7 @@ export default function PublicNavbar({
                 key={item.id}
                 type="button"
                 className={`saas-nav-link ${isActive ? 'active' : ''}`}
+                aria-current={isActive ? 'location' : undefined}
                 onClick={() => handleNavClick(item.id)}
               >
                 {item.label}
@@ -113,16 +114,20 @@ export default function PublicNavbar({
 
       {mobileMenuOpen && (
         <div className="saas-mobile-drawer">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="saas-nav-link"
-              onClick={() => handleNavClick(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = isLanding && activeNav === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`saas-nav-link ${isActive ? 'active' : ''}`}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={() => handleNavClick(item.id)}
+              >
+                {item.label}
+              </button>
+            );
+          })}
           <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
             {isAuthenticated ? (
               <Link to="/app" className="btn btn-primary btn-pill-sm" style={{ flex: 1 }}>

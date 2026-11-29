@@ -145,6 +145,11 @@
     border-top: 1px solid var(--border-light);
     background: #ffffff;
   }
+
+  .saas-mobile-drawer .saas-nav-link {
+    width: fit-content;
+    text-align: left;
+  }
 }
 
 /* ---------- Landing Sections Shared ---------- */
@@ -155,8 +160,8 @@
   overflow-x: clip;
 }
 
-.landing-page section[id] {
-  scroll-margin-top: 72px;
+.landing-page [id] {
+  scroll-margin-top: 84px;
 }
 
 .ref-container {

@@ -384,6 +384,8 @@ const INFO_MODALS = {
   },
 };
 
+const NAV_SPY_IDS = ['home', 'product', 'features', 'how-it-works', 'faq'];
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -396,10 +398,12 @@ export default function LandingPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [infoModalKey, setInfoModalKey] = useState(null);
   const featureRowsRef = useRef([]);
+  const manualNavLockRef = useRef({ id: null, until: 0 });
 
   useEffect(() => {
     const targetId = location.state?.scrollTo;
     if (!targetId) return undefined;
+    manualNavLockRef.current = { id: targetId, until: Date.now() + 900 };
     setActiveNav(targetId);
     const timer = setTimeout(() => {
       const el = document.getElementById(targetId);
@@ -409,6 +413,55 @@ export default function LandingPage() {
     }, 60);
     return () => clearTimeout(timer);
   }, [location.state]);
+
+  // Update active top navbar tab dynamically as the user scrolls between landing sections
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateActiveFromScroll = () => {
+      rafId = 0;
+      const lock = manualNavLockRef.current;
+      if (lock.id && Date.now() < lock.until) {
+        const targetEl = document.getElementById(lock.id);
+        if (!targetEl || Math.abs(targetEl.getBoundingClientRect().top - 84) > 28) {
+          return;
+        }
+        manualNavLockRef.current = { id: null, until: 0 };
+      }
+
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (atBottom) {
+        setActiveNav((prev) => (prev === 'faq' ? prev : 'faq'));
+        return;
+      }
+
+      const triggerY = Math.min(220, Math.round(window.innerHeight * 0.3));
+      let nextActive = NAV_SPY_IDS[0];
+      for (const id of NAV_SPY_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          nextActive = id;
+        }
+      }
+      setActiveNav((prev) => (prev === nextActive ? prev : nextActive));
+    };
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    updateActiveFromScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   // Trigger stagger reveal animation cleanly when scrolling over Feature rows
   useEffect(() => {
@@ -447,6 +500,7 @@ export default function LandingPage() {
   };
 
   const scrollToSection = (id) => {
+    manualNavLockRef.current = { id, until: Date.now() + 900 };
     setActiveNav(id);
     const el = document.getElementById(id);
     if (el) {
