@@ -11,6 +11,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
+import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 
@@ -60,7 +61,6 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
   const handleDeleteConversation = async (e, convId) => {
     e.stopPropagation();
     try {
-      const { api } = await import('../services/api');
       await api.deleteConversation(convId);
       if (activeConversationId === convId) {
         setActiveConversationId(null);

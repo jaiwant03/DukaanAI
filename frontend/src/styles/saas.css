@@ -1177,3 +1177,9 @@
     padding: 10px 14px;
   }
 }
+
+@media (max-width: 640px) {
+  .hide-mobile {
+    display: none;
+  }
+}
