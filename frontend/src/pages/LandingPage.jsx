@@ -657,11 +657,12 @@ export default function LandingPage() {
               THE VOICE ENGINE FOR MODERN RETAIL
             </span>
             <h2 className="prod-hero-title">
-              Your Shop Operations.
+              Your <span className="heading-blue-gradient">Shop</span> Operations.
               <br />
-              On Voice.
+              On <span className="heading-blue-gradient">Voice.</span>
               <br />
-              <span className="prod-title-purple">Powered by AI.</span>
+              <span className="heading-blue-gradient">Powered</span> by{' '}
+              <span className="heading-blue-gradient">AI.</span>
             </h2>
             <p className="prod-hero-desc">
               From instant voice-based sales recording to live stock deductions and daily profit
@@ -791,8 +792,9 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">PROTECT EVERY SALE</span>
             <h2 className="prod-story-title">
-              Stop Losing Hours to Paper Registers and{' '}
-              <span className="heading-blue-gradient">Billing Errors.</span>
+              Stop Losing <span className="heading-blue-gradient">Hours</span> to Paper{' '}
+              <span className="heading-blue-gradient">Registers</span> and Billing{' '}
+              <span className="heading-blue-gradient">Errors.</span>
             </h2>
             <p className="prod-story-desc">
               Handwritten registers slow down busy evening counters and leave margin errors hidden.
@@ -871,8 +873,9 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">NEVER MISS A RESTOCK MOMENT</span>
             <h2 className="prod-story-title">
-              Your <span className="heading-blue-gradient">Next Stockout</span> Shouldn&apos;t Be a
-              Surprise.
+              <span className="heading-blue-gradient">Your</span> Next{' '}
+              <span className="heading-blue-gradient">Stockout</span> Shouldn&apos;t Be a{' '}
+              <span className="heading-blue-gradient">Surprise.</span>
             </h2>
             <p className="prod-story-desc">
               DukaanAI deducts stock automatically every time a sale is confirmed, tracks minimum
@@ -961,8 +964,9 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">AUDIT EVERY STOCK CHANGE</span>
             <h2 className="prod-story-title">
-              Always Know Where Every <span className="heading-blue-gradient">Packet and Litre</span>{' '}
-              Went.
+              Always <span className="heading-blue-gradient">Know</span> Where Every{' '}
+              <span className="heading-blue-gradient">Packet</span> and{' '}
+              <span className="heading-blue-gradient">Litre</span> Went.
             </h2>
             <p className="prod-story-desc">
               Whenever new inventory arrives or customer bills confirm, DukaanAI writes a clear
@@ -1039,8 +1043,10 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">YOUR SHOP. ONE INTELLIGENT ASSISTANT.</span>
             <h2 className="prod-story-title">
-              Stop Switching Notebooks to Understand{' '}
-              <span className="heading-blue-gradient">Your Business.</span>
+              <span className="heading-blue-gradient">Stop</span> Switching{' '}
+              <span className="heading-blue-gradient">Notebooks</span> to{' '}
+              <span className="heading-blue-gradient">Understand</span> Your{' '}
+              <span className="heading-blue-gradient">Business.</span>
             </h2>
             <p className="prod-story-desc">
               Ask direct questions about your store in plain English. DukaanAI reads your actual
@@ -1120,8 +1126,9 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">DECISIONS BACKED BY LIVE DATA</span>
             <h2 className="prod-story-title">
-              Know What&apos;s Happening. Know What to{' '}
-              <span className="heading-blue-gradient">Do Next.</span>
+              <span className="heading-blue-gradient">Know</span> What&apos;s{' '}
+              <span className="heading-blue-gradient">Happening.</span> Know What to Do{' '}
+              <span className="heading-blue-gradient">Next.</span>
             </h2>
             <p className="prod-story-desc">
               Turn raw daily customer bills into clean financial clarity. Inspect gross revenue,
@@ -1226,8 +1233,9 @@ export default function LandingPage() {
           <div className="storytelling-header">
             <span className="prod-story-kicker">DUKAANAI IN PRACTICE</span>
             <h2 className="section-heading">
-              Built for the Real Challenges Behind Every{' '}
-              <span className="heading-blue-gradient">Shop Counter.</span>
+              <span className="heading-blue-gradient">Built</span> for the Real{' '}
+              <span className="heading-blue-gradient">Challenges</span> Behind Every Shop{' '}
+              <span className="heading-blue-gradient">Counter.</span>
             </h2>
           </div>
 
