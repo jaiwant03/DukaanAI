@@ -8,6 +8,14 @@ function getStartOfToday() {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 }
 
+function toLocalDateKey(dateValue) {
+  const d = new Date(dateValue);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function getStartOfWeek(daysAgoOffset = 0) {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
@@ -108,12 +116,12 @@ function buildDataDrivenInsights({ allSales, todaySales, topProducts, serialized
   const insights = [];
 
   if (topProducts.length > 0) {
-    const topByQty = [...topProducts].sort((a, b) => b.unitsSold - a.unitsSold)[0];
+    const topItem = topProducts[0];
     insights.push({
       id: 'top-selling',
       type: 'positive',
       title: 'Top-Selling Product',
-      message: `${topByQty.productName} is your highest-selling product based on recorded sales (${topByQty.unitsSold} ${topByQty.unit} sold, ₹${topByQty.revenue} revenue).`,
+      message: `${topItem.productName} is your highest-revenue product based on recorded sales (${topItem.unitsSold} ${topItem.unit} sold, ₹${topItem.revenue} revenue).`,
     });
   } else {
     insights.push({
@@ -218,7 +226,7 @@ async function getSalesAnalytics({ days = 7, businessId = null } = {}) {
   for (let i = 0; i < safeDays; i += 1) {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
-    const key = d.toISOString().slice(0, 10);
+    const key = toLocalDateKey(d);
     dailyBuckets.set(key, {
       date: key,
       label: d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }),
@@ -230,7 +238,7 @@ async function getSalesAnalytics({ days = 7, businessId = null } = {}) {
   }
 
   for (const sale of sales) {
-    const key = new Date(sale.createdAt).toISOString().slice(0, 10);
+    const key = toLocalDateKey(sale.createdAt);
     const bucket = dailyBuckets.get(key);
     if (bucket) {
       bucket.revenue = roundCurrency(bucket.revenue + sale.totalRevenue);

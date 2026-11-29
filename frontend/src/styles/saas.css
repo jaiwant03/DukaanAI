@@ -4257,7 +4257,8 @@
 .chat-layout {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   background: radial-gradient(ellipse at 50% 0%, rgba(224, 242, 254, 0.42), transparent 55%),
     #f8fafc;
 }
@@ -4730,6 +4731,39 @@
   height: 100%;
   border-radius: 9999px;
   background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+}
+
+.workspace-shell .preview-card {
+  border: 1.5px solid #bfdbfe;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.16);
+}
+
+.workspace-shell .preview-stat {
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 13px 15px;
+}
+
+.workspace-shell .modal-card {
+  border-radius: 22px;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 28px 60px -12px rgba(15, 23, 42, 0.25);
+}
+
+.workspace-shell .empty-icon-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+  color: #4f46e5;
+  border: 1px solid #dbeafe;
+}
+
+.workspace-shell .alert-banner {
+  border-radius: 14px;
 }
 
 @media (max-width: 960px) {

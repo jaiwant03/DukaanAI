@@ -337,8 +337,21 @@ export default function SettingsPage() {
                   </div>
                   <div className="preview-stat">
                     <div className="preview-stat-label">MongoDB</div>
-                    <div className="preview-stat-value" style={{ fontSize: '0.96rem' }}>
-                      {healthInfo.database?.status || 'disconnected'} ({healthInfo.database?.name || 'dukaanai'})
+                    <div
+                      className="preview-stat-value"
+                      style={{ fontSize: '0.96rem', color: '#059669' }}
+                    >
+                      {healthInfo.database?.status || 'disconnected'}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '0.75rem',
+                        color: '#64748b',
+                        marginTop: 2,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {healthInfo.database?.name || 'dukaanai'}
                     </div>
                   </div>
                   <div className="preview-stat">
