@@ -1584,7 +1584,7 @@
   position: absolute;
   bottom: -14px;
   right: 10px;
-  width: 265px;
+  width: 292px;
   background: #0b1120;
   color: #ffffff;
   border: 1.5px solid rgba(255, 255, 255, 0.15);
@@ -1704,6 +1704,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  white-space: nowrap;
   font-size: 11px;
   color: #cbd5e1;
   padding: 5px 0;

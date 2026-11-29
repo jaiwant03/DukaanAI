@@ -1160,10 +1160,10 @@ export default function LandingPage() {
                     <Store size={17} color="#ffffff" />
                   </span>
                   <div>
-                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0f172a' }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#ffffff' }}>
                       Sample Kirana &amp; Provision Store
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                    <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
                       Provision Goods · Live Stock &amp; Billing
                     </div>
                   </div>
