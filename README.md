@@ -176,6 +176,45 @@ DukaanAI/
 
 ---
 
+## Cloud Deployment (Vercel Frontend + Render Backend + MongoDB Atlas)
+
+The repository includes `render.yaml` and `frontend/vercel.json` so you can deploy directly from GitHub without breaking local Docker Compose.
+
+### Step 1: Create a MongoDB Atlas Database
+1. Create a free M0 cluster in MongoDB Atlas and create a database user.
+2. Allow network access (`0.0.0.0/0` for Render dynamic IPs) and copy your connection string:
+   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/dukaanai?retryWrites=true&w=majority`
+
+### Step 2: Deploy Backend to Render
+1. Push this repository to GitHub.
+2. In Render, click **New → Web Service** (or **New → Blueprint** using `render.yaml`).
+3. Configure:
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm install --omit=dev`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+4. Add Environment Variables on Render:
+   - `NODE_ENV=production`
+   - `MONGODB_URI=<your-mongodb-atlas-uri>`
+   - `ALLOWED_ORIGINS=https://your-app.vercel.app,https://*.vercel.app` *(optional; leave empty initially until Vercel gives you the URL)*
+5. Verify your Render URL works by visiting `https://<your-render-service>.onrender.com/api/health`.
+
+### Step 3: Deploy Frontend to Vercel
+1. In Vercel, click **Add New → Project** and import your GitHub repository.
+2. Configure:
+   - **Framework Preset:** `Vite`
+   - **Root Directory:** `frontend`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. Add Environment Variable on Vercel:
+   - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`
+4. Deploy! `frontend/vercel.json` handles React Router SPA rewrites (`/login`, `/signup`, `/app`, etc.) automatically.
+5. Once Vercel gives you the live URL (e.g. `https://dukaan-ai.vercel.app`), add it to Render's `ALLOWED_ORIGINS` environment variable for strict CORS protection.
+
+> **Note on Voice & Free Tier:** Web Speech API (`SpeechRecognition`) requires **HTTPS** (which Vercel provides automatically) and works best in Chrome or Edge. On Render's free tier, the first request after inactivity may take 20–40 seconds to wake the backend; the frontend client waits up to 35 seconds automatically.
+
+---
+
 ## Publishing to GitHub
 
 ```bash

@@ -1,4 +1,13 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+function resolveApiBase() {
+  const raw = (import.meta.env.VITE_API_BASE_URL || '/api').trim().replace(/\/+$/, '');
+  if (!raw || raw === '/api') return '/api';
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    return raw.endsWith('/api') ? raw : `${raw}/api`;
+  }
+  return raw;
+}
+
+const API_BASE = resolveApiBase();
 const TOKEN_KEY = 'dukaanai_auth_token';
 
 let unauthorizedHandler = null;
@@ -36,7 +45,7 @@ export function clearStoredToken() {
 
 async function request(path, options = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 15000);
+  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 35000);
   const token = getStoredToken();
 
   try {
