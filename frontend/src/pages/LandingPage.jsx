@@ -29,6 +29,7 @@ import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { formatINR } from '../utils/formatters';
 import PublicNavbar from '../components/PublicNavbar';
+import AnimatedNumber from '../components/AnimatedNumber';
 
 const HERO_SIX_HIGHLIGHTS = [
   { icon: Mic, label: 'Voice-Based Sales Recording' },
@@ -71,37 +72,58 @@ const SOLUTIONS = [
     icon: Mic,
     title: 'Voice-Based Sales Recording',
     desc: 'Speak everyday transactions naturally while serving customers at your counter.',
-    preview: 'Command: "I sold 5 packets of rice and 3 litres of cooking oil."',
+    renderPreview: () => (
+      <>
+        Command: &ldquo;I sold <AnimatedNumber value={5} /> packets of rice and{' '}
+        <AnimatedNumber value={3} /> litres of cooking oil.&rdquo;
+      </>
+    ),
   },
   {
     icon: Package,
     title: 'Smart Inventory Management',
     desc: 'Every confirmed sale automatically reduces stock and writes an audit movement entry.',
-    preview: 'Rice packet: 50 → 45 packets · Cooking oil: 30 → 27 litres',
+    renderPreview: () => (
+      <>
+        Rice packet: <AnimatedNumber value={50} /> → <AnimatedNumber value={45} /> packets ·
+        Cooking oil: <AnimatedNumber value={30} /> → <AnimatedNumber value={27} /> litres
+      </>
+    ),
   },
   {
     icon: TrendingUp,
     title: 'Sales and Profit Analysis',
     desc: 'Instant backend calculation of revenue, purchase cost, and gross profit per transaction.',
-    preview: 'Revenue ₹750 − Cost ₹600 = Gross Profit ₹150',
+    renderPreview: () => (
+      <>
+        Revenue <AnimatedNumber value={750} formatter={(n) => formatINR(Math.round(n))} /> − Cost{' '}
+        <AnimatedNumber value={600} formatter={(n) => formatINR(Math.round(n))} /> = Gross Profit{' '}
+        <AnimatedNumber value={150} formatter={(n) => formatINR(Math.round(n))} />
+      </>
+    ),
   },
   {
     icon: Layers,
     title: 'Purchase and Stock Tracking',
     desc: 'Restock products in one click and maintain full movement history for every SKU.',
-    preview: 'RESTOCK +10 packs · SALE −5 packets · Audit logged',
+    renderPreview: () => (
+      <>
+        RESTOCK +<AnimatedNumber value={10} /> packs · SALE −<AnimatedNumber value={5} /> packets ·
+        Audit logged
+      </>
+    ),
   },
   {
     icon: BarChart3,
     title: 'Business Insights',
     desc: 'Identify top-selling products and store trends computed strictly from recorded sales.',
-    preview: 'Top product: Rice packet · Derived from confirmed bills',
+    renderPreview: () => 'Top product: Rice packet · Derived from confirmed bills',
   },
   {
     icon: Globe,
     title: 'Multilingual Interaction',
     desc: 'Primary English voice recognition plus selectable Hindi and Tamil browser speech modes.',
-    preview: 'Languages: English (India) · हिन्दी · தமிழ்',
+    renderPreview: () => 'Languages: English (India) · हिन्दी · தமிழ்',
   },
 ];
 
@@ -256,16 +278,14 @@ export default function LandingPage() {
 
   // Use real authenticated store data when signed in; otherwise clearly labeled sample demo store preview
   const isLiveUserOverview = Boolean(isAuthenticated && overview);
-  const heroSales = isLiveUserOverview ? formatINR(overview.today?.revenue || 0) : '₹750';
-  const heroProducts = isLiveUserOverview
+  const heroSalesValue = isLiveUserOverview ? overview.today?.revenue || 0 : 750;
+  const heroProductsValue = isLiveUserOverview
     ? overview.inventorySummary?.totalProducts ?? 0
     : 6;
-  const heroLowStock = isLiveUserOverview
+  const heroLowStockValue = isLiveUserOverview
     ? overview.inventorySummary?.lowStockCount ?? 0
     : 0;
-  const heroProfit = isLiveUserOverview
-    ? formatINR(overview.today?.grossProfit || 0)
-    : '₹150';
+  const heroProfitValue = isLiveUserOverview ? overview.today?.grossProfit || 0 : 150;
 
   return (
     <div className="landing-page">
@@ -375,22 +395,40 @@ export default function LandingPage() {
                 <div className="hero-overview-tiles">
                   <div className="overview-mini-tile blue">
                     <ShoppingBag size={14} color="#2563eb" />
-                    <div className="overview-mini-val tabular-nums">{heroSales}</div>
+                    <div className="overview-mini-val tabular-nums">
+                      <AnimatedNumber
+                        value={heroSalesValue}
+                        startImmediately
+                        duration={1300}
+                        formatter={(n) => formatINR(Math.round(n))}
+                      />
+                    </div>
                     <div className="overview-mini-lbl">Sales Today</div>
                   </div>
                   <div className="overview-mini-tile green">
                     <Package size={14} color="#059669" />
-                    <div className="overview-mini-val tabular-nums">{heroProducts}</div>
+                    <div className="overview-mini-val tabular-nums">
+                      <AnimatedNumber value={heroProductsValue} startImmediately duration={950} />
+                    </div>
                     <div className="overview-mini-lbl">Products</div>
                   </div>
                   <div className="overview-mini-tile amber">
                     <Bell size={14} color="#ea580c" />
-                    <div className="overview-mini-val tabular-nums">{heroLowStock}</div>
+                    <div className="overview-mini-val tabular-nums">
+                      <AnimatedNumber value={heroLowStockValue} startImmediately duration={950} />
+                    </div>
                     <div className="overview-mini-lbl">Low Stock</div>
                   </div>
                   <div className="overview-mini-tile indigo">
                     <TrendingUp size={14} color="#4f46e5" />
-                    <div className="overview-mini-val tabular-nums">{heroProfit}</div>
+                    <div className="overview-mini-val tabular-nums">
+                      <AnimatedNumber
+                        value={heroProfitValue}
+                        startImmediately
+                        duration={1300}
+                        formatter={(n) => formatINR(Math.round(n))}
+                      />
+                    </div>
                     <div className="overview-mini-lbl">Profit</div>
                   </div>
                 </div>
@@ -509,7 +547,15 @@ export default function LandingPage() {
                           Sale Confirmed!
                         </div>
                         <div style={{ fontSize: '0.71rem', color: '#047857', fontWeight: 600 }}>
-                          ₹300 · 5 packets
+                          <AnimatedNumber
+                            value={300}
+                            startImmediately
+                            delay={150}
+                            duration={1150}
+                            formatter={(n) => formatINR(Math.round(n))}
+                          />{' '}
+                          · <AnimatedNumber value={5} startImmediately delay={150} duration={900} />{' '}
+                          packets
                         </div>
                       </div>
                     </div>
@@ -619,7 +665,7 @@ export default function LandingPage() {
                     {sol.desc}
                   </p>
                   <div className="mini-ui-preview" style={{ color: '#0f172a', fontWeight: 600 }}>
-                    {sol.preview}
+                    {sol.renderPreview()}
                   </div>
                 </div>
               );
@@ -665,7 +711,8 @@ export default function LandingPage() {
                   <span>Listening (en-IN)</span>
                 </div>
                 <div style={{ marginTop: 8, color: '#0f172a', fontWeight: 600 }}>
-                  &ldquo;2 kg sugar and 4 milk packets&rdquo;
+                  &ldquo;<AnimatedNumber value={2} duration={800} /> kg sugar and{' '}
+                  <AnimatedNumber value={4} duration={850} /> milk packets&rdquo;
                 </div>
               </div>
             </div>
@@ -683,11 +730,15 @@ export default function LandingPage() {
               <div className="mini-ui-preview">
                 <div className="mini-ui-row">
                   <span>Rice packet</span>
-                  <strong className="badge badge-success">45 packets</strong>
+                  <strong className="badge badge-success">
+                    <AnimatedNumber value={45} duration={1100} /> packets
+                  </strong>
                 </div>
                 <div className="mini-ui-row">
                   <span>Cooking oil (1L)</span>
-                  <strong className="badge badge-success">27 litres</strong>
+                  <strong className="badge badge-success">
+                    <AnimatedNumber value={27} duration={1100} /> litres
+                  </strong>
                 </div>
               </div>
             </div>
@@ -705,11 +756,15 @@ export default function LandingPage() {
               <div className="mini-ui-preview">
                 <div className="mini-ui-row">
                   <span>TXN-20261129-A1</span>
-                  <strong className="tabular-nums">₹750</strong>
+                  <strong className="tabular-nums">
+                    <AnimatedNumber value={750} formatter={(n) => formatINR(Math.round(n))} />
+                  </strong>
                 </div>
                 <div className="mini-ui-row">
                   <span>TXN-20261129-B4</span>
-                  <strong className="tabular-nums">₹320</strong>
+                  <strong className="tabular-nums">
+                    <AnimatedNumber value={320} formatter={(n) => formatINR(Math.round(n))} />
+                  </strong>
                 </div>
               </div>
             </div>
@@ -727,16 +782,20 @@ export default function LandingPage() {
               <div className="mini-ui-preview">
                 <div className="mini-ui-row">
                   <span>Revenue</span>
-                  <strong className="tabular-nums">₹750</strong>
+                  <strong className="tabular-nums">
+                    <AnimatedNumber value={750} formatter={(n) => formatINR(Math.round(n))} />
+                  </strong>
                 </div>
                 <div className="mini-ui-row">
                   <span>Purchase Cost</span>
-                  <strong className="tabular-nums">₹600</strong>
+                  <strong className="tabular-nums">
+                    <AnimatedNumber value={600} formatter={(n) => formatINR(Math.round(n))} />
+                  </strong>
                 </div>
                 <div className="mini-ui-row">
                   <span style={{ color: '#059669', fontWeight: 700 }}>Gross Profit</span>
                   <strong className="tabular-nums" style={{ color: '#059669' }}>
-                    ₹150
+                    <AnimatedNumber value={150} formatter={(n) => formatINR(Math.round(n))} />
                   </strong>
                 </div>
               </div>
@@ -766,7 +825,8 @@ export default function LandingPage() {
                   <span>Threshold Reached</span>
                 </div>
                 <div style={{ marginTop: 6, color: '#334155' }}>
-                  Tea powder (250 g): 5 packs remaining (threshold: 6)
+                  Tea powder (250 g): <AnimatedNumber value={5} duration={850} /> packs remaining
+                  (threshold: <AnimatedNumber value={6} duration={900} />)
                 </div>
               </div>
             </div>
@@ -788,7 +848,9 @@ export default function LandingPage() {
                 </div>
                 <div className="mini-ui-row">
                   <span>Realized Margin</span>
-                  <strong style={{ color: '#059669' }}>20.0%</strong>
+                  <strong style={{ color: '#059669' }}>
+                    <AnimatedNumber value={20} decimals={1} suffix="%" />
+                  </strong>
                 </div>
               </div>
             </div>
@@ -811,7 +873,9 @@ export default function LandingPage() {
           <div className="timeline-grid">
             {HOW_IT_WORKS.map((item) => (
               <div key={item.step} className="timeline-step">
-                <div className="timeline-num">{item.step}</div>
+                <div className="timeline-num">
+                  <AnimatedNumber value={Number(item.step)} duration={700} />
+                </div>
                 <h3 style={{ fontSize: '1.02rem', fontWeight: 700, marginBottom: 8 }}>
                   {item.title}
                 </h3>
@@ -884,17 +948,23 @@ export default function LandingPage() {
                   </p>
                   <div className="mini-ui-preview" style={{ background: '#ffffff', marginTop: 10 }}>
                     <div className="mini-ui-row">
-                      <span>Rice packet × 5 packets</span>
-                      <strong className="tabular-nums">₹300</strong>
+                      <span>
+                        Rice packet × <AnimatedNumber value={5} duration={800} /> packets
+                      </span>
+                      <strong className="tabular-nums">
+                        <AnimatedNumber value={300} formatter={(n) => formatINR(Math.round(n))} />
+                      </strong>
                     </div>
                     <div className="mini-ui-row">
                       <span>Purchase Cost</span>
-                      <span className="tabular-nums">₹225</span>
+                      <span className="tabular-nums">
+                        <AnimatedNumber value={225} formatter={(n) => formatINR(Math.round(n))} />
+                      </span>
                     </div>
                     <div className="mini-ui-row">
                       <span style={{ color: '#059669', fontWeight: 700 }}>Expected Profit</span>
                       <strong className="tabular-nums" style={{ color: '#059669' }}>
-                        ₹75
+                        <AnimatedNumber value={75} formatter={(n) => formatINR(Math.round(n))} />
                       </strong>
                     </div>
                   </div>
