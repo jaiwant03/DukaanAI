@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, useLogout } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 
 const WORKSPACE_LINKS = [
@@ -35,7 +35,8 @@ function getInitials(name) {
 export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, business, logout } = useAuth();
+  const { user, business } = useAuth();
+  const logoutToHome = useLogout('/');
   const {
     overview,
     conversations,
@@ -72,8 +73,8 @@ export default function WorkspaceSidebar({ mobileOpen = false, onCloseMobile }) 
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
+    if (onCloseMobile) onCloseMobile();
+    await logoutToHome();
   };
 
   return (

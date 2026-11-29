@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Cpu, Database, Globe, LogOut, Save, User, Volume2 } from 'lucide-react';
 import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, useLogout } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import AlertBanner from '../components/AlertBanner';
 
 export default function SettingsPage() {
-  const navigate = useNavigate();
-  const { user, business, logout, updateUserAndBusiness } = useAuth();
+  const { user, business, updateUserAndBusiness } = useAuth();
+  const handleLogout = useLogout('/');
   const { aiStatus, language, setLanguage, autoSpeak, setAutoSpeak, refreshAll, showToast } =
     useStore();
 
@@ -86,11 +85,6 @@ export default function SettingsPage() {
     } catch (err) {
       setHealthInfo({ status: 'degraded', error: err.message });
     }
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
   };
 
   return (

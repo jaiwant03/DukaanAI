@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   api,
   clearStoredToken,
@@ -62,17 +63,21 @@ export function AuthProvider({ children }) {
     return res.data;
   }, []);
 
-  const logout = useCallback(async () => {
-    try {
-      if (getStoredToken()) {
-        await api.logout();
+  const logout = useCallback(
+    async (onBeforeClear) => {
+      const logoutPromise = getStoredToken()
+        ? api.logout().catch(() => {
+            // Ignore network errors on logout; local session is cleared immediately
+          })
+        : Promise.resolve();
+      if (typeof onBeforeClear === 'function') {
+        onBeforeClear();
       }
-    } catch {
-      // Ignore network errors on logout; still clear local token
-    } finally {
       clearAuth();
-    }
-  }, [clearAuth]);
+      await logoutPromise;
+    },
+    [clearAuth]
+  );
 
   const updateUserAndBusiness = useCallback((nextUser, nextBusiness) => {
     if (nextUser) setUser(nextUser);
@@ -100,4 +105,22 @@ export function useAuth() {
     throw new Error('useAuth must be used inside an AuthProvider');
   }
   return ctx;
+}
+
+/**
+ * Returns a logout handler that routes directly to a public page (home by default)
+ * before clearing auth state so ProtectedRoute never intercepts to /login.
+ */
+export function useLogout(redirectTo = '/') {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  return useCallback(async () => {
+    await logout(() => {
+      navigate(redirectTo, { replace: true });
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, 0);
+      }
+    });
+  }, [logout, navigate, redirectTo]);
 }
