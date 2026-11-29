@@ -18,8 +18,8 @@ function generateTransactionId() {
 /**
  * Generates an authoritative sale preview without modifying inventory or creating a Sale.
  */
-async function createSalePreview({ items, spokenCommand = '', inputSource = 'text' }) {
-  const business = await getPrimaryBusiness();
+async function createSalePreview({ items, spokenCommand = '', inputSource = 'text', businessId = null }) {
+  const business = await getPrimaryBusiness(businessId);
   const productIds = items.map((item) => item.productId);
   const dbProducts = await Product.find({
     _id: { $in: productIds },
@@ -50,8 +50,9 @@ async function confirmSale({
   idempotencyKey,
   spokenCommand = '',
   inputSource = 'text',
+  businessId = null,
 }) {
-  const business = await getPrimaryBusiness();
+  const business = await getPrimaryBusiness(businessId);
   const safeIdempotencyKey = idempotencyKey ? String(idempotencyKey).trim() : null;
 
   if (safeIdempotencyKey) {
@@ -197,8 +198,8 @@ async function confirmSale({
   }
 }
 
-async function listSales({ search = '', startDate = '', endDate = '', limit = 100 } = {}) {
-  const business = await getPrimaryBusiness();
+async function listSales({ search = '', startDate = '', endDate = '', limit = 100, businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const filter = { businessId: business._id };
 
   if (startDate || endDate) {
@@ -230,8 +231,8 @@ async function listSales({ search = '', startDate = '', endDate = '', limit = 10
     .lean();
 }
 
-async function getSaleById(idOrTxn) {
-  const business = await getPrimaryBusiness();
+async function getSaleById(idOrTxn, { businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   let sale = null;
 
   if (/^[0-9a-fA-F]{24}$/.test(String(idOrTxn))) {

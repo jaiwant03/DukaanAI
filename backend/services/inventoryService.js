@@ -143,16 +143,18 @@ async function updateProduct(productId, payload, { businessId = null } = {}) {
   return serializeProduct(existing);
 }
 
-async function deleteProduct(productId) {
-  const deleted = await Product.findByIdAndDelete(productId);
+async function deleteProduct(productId, { businessId = null } = {}) {
+  const filter = { _id: productId };
+  if (businessId) filter.businessId = businessId;
+  const deleted = await Product.findOneAndDelete(filter);
   if (!deleted) {
     throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
   }
   return serializeProduct(deleted);
 }
 
-async function listInventoryMovements({ productId = null, limit = 50 } = {}) {
-  const business = await getPrimaryBusiness();
+async function listInventoryMovements({ productId = null, limit = 50, businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const filter = { businessId: business._id };
   if (productId) {
     filter.productId = productId;

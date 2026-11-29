@@ -17,8 +17,8 @@ function getStartOfWeek(daysAgoOffset = 0) {
   return start;
 }
 
-async function getOverviewAnalytics() {
-  const business = await getPrimaryBusiness();
+async function getOverviewAnalytics({ businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const todayStart = getStartOfToday();
 
   const [allSales, todaySales, products] = await Promise.all([
