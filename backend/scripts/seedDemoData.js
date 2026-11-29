@@ -3,7 +3,11 @@ const Business = require('../models/Business');
 const Product = require('../models/Product');
 const InventoryMovement = require('../models/InventoryMovement');
 const { connectDatabase } = require('../config/db');
+const { hashPassword } = require('../utils/password');
 const mongoose = require('mongoose');
+
+const DEMO_EMAIL = 'demo@dukaanai.in';
+const DEMO_DEFAULT_PASS = 'Demo@1234';
 
 const DEMO_PRODUCTS = [
   {
@@ -68,25 +72,49 @@ const DEMO_PRODUCTS = [
  * Safe across repeated server restarts.
  */
 async function ensureDemoDataSeeded() {
-  let user = await User.findOne();
+  let user = await User.findOne({ email: DEMO_EMAIL }).select('+passwordHash');
   if (!user) {
-    user = await User.create({
-      name: 'Demo Store Owner',
-      preferredLanguage: 'en-IN',
-    });
+    const legacyUser = await User.findOne({ email: null }).select('+passwordHash');
+    if (legacyUser) {
+      legacyUser.email = DEMO_EMAIL;
+      legacyUser.phone = legacyUser.phone || '+91 98000 00000';
+      if (!legacyUser.passwordHash) {
+        legacyUser.passwordHash = hashPassword(DEMO_DEFAULT_PASS);
+      }
+      await legacyUser.save();
+      user = legacyUser;
+    } else {
+      user = await User.create({
+        name: 'Demo Store Owner',
+        email: DEMO_EMAIL,
+        phone: '+91 98000 00000',
+        passwordHash: hashPassword(DEMO_DEFAULT_PASS),
+        preferredLanguage: 'en-IN',
+      });
+    }
+  } else if (!user.passwordHash) {
+    user.passwordHash = hashPassword(DEMO_DEFAULT_PASS);
+    await user.save();
   }
 
-  let business = await Business.findOne();
+  let business = await Business.findOne({ ownerId: user._id });
   if (!business) {
-    business = await Business.create({
-      shopName: 'Demo Retail Store',
-      businessCategory: 'Grocery & Provision Store',
-      location: 'Bengaluru, India',
-      currency: 'INR',
-      currencySymbol: '₹',
-      isDemo: true,
-      ownerId: user._id,
-    });
+    const legacyBusiness = await Business.findOne({ isDemo: true });
+    if (legacyBusiness) {
+      legacyBusiness.ownerId = user._id;
+      await legacyBusiness.save();
+      business = legacyBusiness;
+    } else {
+      business = await Business.create({
+        shopName: 'Demo Retail Store',
+        businessCategory: 'Grocery & Provision Store',
+        location: 'Bengaluru, India',
+        currency: 'INR',
+        currencySymbol: '₹',
+        isDemo: true,
+        ownerId: user._id,
+      });
+    }
   }
 
   const existingProductCount = await Product.countDocuments({ businessId: business._id });
