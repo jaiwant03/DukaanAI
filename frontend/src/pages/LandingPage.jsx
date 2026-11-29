@@ -550,12 +550,10 @@ export default function LandingPage() {
                           <AnimatedNumber
                             value={300}
                             startImmediately
-                            delay={150}
-                            duration={1150}
+                            duration={1200}
                             formatter={(n) => formatINR(Math.round(n))}
                           />{' '}
-                          · <AnimatedNumber value={5} startImmediately delay={150} duration={900} />{' '}
-                          packets
+                          · <AnimatedNumber value={5} startImmediately duration={950} /> packets
                         </div>
                       </div>
                     </div>

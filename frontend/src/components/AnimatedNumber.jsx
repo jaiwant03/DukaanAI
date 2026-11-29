@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Smoothly counts from 0 (or previous value) up to `value` once visible in viewport.
+ * Smoothly counts from 0 (or current displayed value) up to `value` once visible in viewport.
  */
 export default function AnimatedNumber({
   value,
@@ -16,7 +16,7 @@ export default function AnimatedNumber({
 }) {
   const numericTarget = Number.isFinite(Number(value)) ? Number(value) : 0;
   const spanRef = useRef(null);
-  const prevTargetRef = useRef(0);
+  const currentValueRef = useRef(0);
   const [hasEntered, setHasEntered] = useState(startImmediately);
   const [displayValue, setDisplayValue] = useState(0);
 
@@ -35,7 +35,7 @@ export default function AnimatedNumber({
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.01, rootMargin: '40px 0px' }
     );
 
     observer.observe(node);
@@ -50,43 +50,41 @@ export default function AnimatedNumber({
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const fromValue = prevTargetRef.current;
+    const fromValue = currentValueRef.current;
     if (prefersReducedMotion || duration <= 0 || fromValue === numericTarget) {
-      prevTargetRef.current = numericTarget;
+      currentValueRef.current = numericTarget;
       setDisplayValue(numericTarget);
       return undefined;
     }
 
     let rafId = null;
-    let timerId = null;
     let startTime = null;
 
     const tick = (now) => {
       if (startTime === null) startTime = now;
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
+      const rawElapsed = now - startTime - Math.max(0, delay);
+      if (rawElapsed <= 0) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      const progress = Math.min(rawElapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      const current = fromValue + (numericTarget - fromValue) * eased;
-      setDisplayValue(current);
+      const next = fromValue + (numericTarget - fromValue) * eased;
+      currentValueRef.current = next;
+      setDisplayValue(next);
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        prevTargetRef.current = numericTarget;
+        currentValueRef.current = numericTarget;
         setDisplayValue(numericTarget);
       }
     };
 
-    if (delay > 0) {
-      timerId = window.setTimeout(() => {
-        rafId = window.requestAnimationFrame(tick);
-      }, delay);
-    } else {
-      rafId = window.requestAnimationFrame(tick);
-    }
+    rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      if (timerId !== null) window.clearTimeout(timerId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [hasEntered, numericTarget, duration, delay]);
@@ -98,7 +96,11 @@ export default function AnimatedNumber({
       : Math.round(displayValue).toLocaleString('en-IN');
 
   return (
-    <span ref={spanRef} className={`tabular-nums ${className}`.trim()}>
+    <span
+      ref={spanRef}
+      className={`tabular-nums ${className}`.trim()}
+      style={{ display: 'inline-block' }}
+    >
       {prefix}
       {formatted}
       {suffix}
