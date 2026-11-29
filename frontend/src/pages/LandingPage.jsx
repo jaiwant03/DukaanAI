@@ -276,60 +276,63 @@ const HOW_STEPS = [
 const PLAN_CARDS = [
   {
     badge: '',
-    name: 'Kirana Starter',
-    desc: 'Ideal for neighborhood provision shops getting started with voice billing and starter inventory tracking.',
-    price: '0',
-    unit: '/ free forever',
-    sub: 'Instant browser signup • Zero credit card',
-    cta: 'Start Free Shop',
+    name: 'Starter',
+    desc: 'Ideal for neighborhood kirana shops and single counters replacing manual registers with voice billing.',
+    price: '499',
+    unit: '/ month',
+    sub: 'Billed monthly • 14-day free trial',
+    cta: 'Choose Starter',
     to: '/signup',
     popular: false,
     features: [
-      '6 pre-seeded starter grocery staples optional',
-      'Voice & text multi-item sales billing',
-      'Confirm-before-save preview safeguard',
-      'Daily sales history & gross profit tracking',
-      'Encrypted password login & store isolation',
+      'Up to 500 voice & text bills / month',
+      'Smart multi-item bill parsing',
+      'Confirm-before-save inventory safeguard',
+      'Predictive low-stock alerts (1 store)',
+      'Daily sales history & gross profit summary',
+      'Email onboarding support',
     ],
   },
   {
     badge: 'Most Popular',
-    name: 'Full Voice Retail Suite',
-    desc: 'Every built-in DukaanAI capability unlocked out of the box for busy Indian retail counters.',
-    price: '0',
-    unit: '/ included free',
-    sub: 'Built-in NLP parser • Unlimited local bills',
-    cta: 'Create Account Free',
+    name: 'Growth',
+    desc: 'Designed for scaling kirana, medical, and general stores needing multi-language voice AI and live profit clarity.',
+    price: '1499',
+    unit: '/ month',
+    sub: 'Billed monthly • Cancel anytime',
+    cta: 'Choose Growth',
     to: '/signup',
     popular: true,
     features: [
-      'Everything in Kirana Starter',
-      'Conversational Q&A grounded in live DB data',
-      'Custom low-stock threshold alerts & restocking',
-      'Full stock movement history ledger (INITIAL/SALE/RESTOCK)',
-      'English (IN), Hindi & Tamil browser voice modes',
+      'Up to 2,500 bills & restocks / month',
+      'English (IN), Hindi & Tamil voice modes',
+      'AI Business Q&A grounded in live DB data',
+      'One-click supplier restocking workflows',
+      'Realized gross profit & COGS margin ledger',
+      'Full stock movement audit history',
       'Persistent sidebar conversation threads',
-      'Spoken confirmation audio feedback toggle',
+      'Priority merchant support',
     ],
   },
   {
-    badge: 'Open Stack',
-    name: 'Self-Hosted Docker / Cloud',
-    desc: 'Deploy your own private MongoDB, Express, and React instance cleanly via Docker Compose or cloud hosting.',
-    price: '100',
-    prefix: '',
-    suffix: '% Yours',
-    unit: 'data ownership',
-    sub: 'MERN + Docker Compose ready • Full control',
-    cta: 'Try Demo Workspace',
-    to: '/login',
+    badge: 'High Velocity',
+    name: 'Professional',
+    desc: 'Full-suite operational control for busy supermarkets, pharmacies, and multi-counter retail merchants.',
+    price: '3999',
+    unit: '/ month',
+    sub: 'Billed monthly • Dedicated SLA',
+    cta: 'Choose Professional',
+    to: '/signup',
     popular: false,
     features: [
-      'Private isolated MongoDB collections per store',
-      'Optional Groq AI enrichment support if desired',
-      'Salted scrypt password hashing + session tokens',
-      'Exportable / extensible REST API architecture',
-      'Works cleanly without mandatory external AI fees',
+      'Up to 10,000 bills & unlimited SKUs',
+      'Multi-counter retail operations support',
+      'Custom low-stock thresholds & reorder alerts',
+      'Private isolated MongoDB store collections',
+      'Itemized revenue & profit contribution reports',
+      'Optional Groq AI enrichment support',
+      'Dedicated onboarding & catalog migration setup',
+      '24/7 SLA reliability guarantee',
     ],
   },
 ];
@@ -384,7 +387,7 @@ const INFO_MODALS = {
   },
 };
 
-const NAV_SPY_IDS = ['home', 'product', 'features', 'how-it-works', 'faq'];
+const NAV_SPY_IDS = ['home', 'product', 'features', 'how-it-works', 'pricing'];
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -432,7 +435,7 @@ export default function LandingPage() {
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
       if (atBottom) {
-        setActiveNav((prev) => (prev === 'faq' ? prev : 'faq'));
+        setActiveNav((prev) => (prev === 'pricing' ? prev : 'pricing'));
         return;
       }
 
@@ -606,7 +609,7 @@ export default function LandingPage() {
             <div className="hero-form-note">
               <span className="hero-trust-chip">
                 <Check size={13} color="#2563eb" strokeWidth={3} />
-                Free shop setup, confirm every bill before saving
+                14-day free trial, confirm every bill before saving
               </span>
             </div>
           </div>
@@ -1465,32 +1468,32 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* Section 12: Transparent Access / Setup Plans Island */}
-      <div id="plans" className="modelled-island-container">
+      {/* Section 12: Commercial SaaS Pricing Island */}
+      <div id="pricing" className="modelled-island-container">
         <div className="section-center-header">
-          <span className="section-kicker">Built for Independent Merchants</span>
+          <span className="section-kicker">Transparent Product Pricing</span>
           <h2 className="section-heading">
-            Simple, Open Setup for
+            Plans Built for
             <br />
-            Every Retail Counter
+            <span className="pricing-highlight-text">Every Stage of Growth</span>
           </h2>
           <p className="section-lead">
-            All core voice billing, live stock tracking, and profit analytics work straight out of
-            the box with no hidden fees.
+            Choose the operational plan that matches your monthly billing volume. No hidden
+            implementation fees.
           </p>
         </div>
 
         <div className="pricing-grid">
           {PLAN_CARDS.map((plan) => (
             <div key={plan.name} className={`pricing-card ${plan.popular ? 'popular' : ''}`}>
-              {plan.popular && <span className="popular-badge">Most Popular</span>}
+              {plan.badge && <span className="popular-badge">{plan.badge}</span>}
               <h3 className="plan-name">{plan.name}</h3>
               <p className="plan-desc">{plan.desc}</p>
 
               <div className="plan-pricing-area">
                 <div className="plan-price-row">
                   <span className="plan-price">
-                    {plan.prefix !== undefined ? plan.prefix : '₹'}
+                    <span>{plan.prefix !== undefined ? plan.prefix : '₹'}</span>
                     <AnimatedNumber value={Number(plan.price)} duration={900} />
                     {plan.suffix || ''}
                   </span>
@@ -1501,8 +1504,9 @@ export default function LandingPage() {
 
               <Link
                 to={isAuthenticated ? '/app' : plan.to}
+                state={isAuthenticated ? undefined : { selectedPlan: plan.name }}
                 className={`btn btn-pill plan-cta ${
-                  plan.popular ? 'btn-primary ref-indigo-btn' : 'btn-secondary'
+                  plan.popular ? 'plan-cta-popular' : 'plan-cta-outline'
                 }`}
               >
                 {plan.cta}
@@ -1589,7 +1593,7 @@ export default function LandingPage() {
           </div>
           <div className="next-trust-row">
             <span>
-              <CheckCircle2 size={14} color="#059669" /> Free store setup
+              <CheckCircle2 size={14} color="#059669" /> 14-day free trial
             </span>
             <span>
               <CheckCircle2 size={14} color="#059669" /> Starter staples optional
@@ -1656,9 +1660,9 @@ export default function LandingPage() {
                 <button
                   type="button"
                   className="footer-link-btn"
-                  onClick={() => scrollToSection('plans')}
+                  onClick={() => scrollToSection('pricing')}
                 >
-                  Setup Plans
+                  Pricing
                 </button>
               </div>
             </div>

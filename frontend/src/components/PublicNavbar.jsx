@@ -8,7 +8,7 @@ const NAV_ITEMS = [
   { id: 'product', label: 'Product' },
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How It Works' },
-  { id: 'faq', label: 'FAQ' },
+  { id: 'pricing', label: 'Pricing' },
 ];
 
 /**
