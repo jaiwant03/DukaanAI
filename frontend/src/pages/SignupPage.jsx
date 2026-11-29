@@ -1,8 +1,42 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Mic, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Globe,
+  Lock,
+  Mail,
+  Phone,
+  ShoppingBag,
+  Sparkles,
+  User,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AlertBanner from '../components/AlertBanner';
+import PublicNavbar from '../components/PublicNavbar';
+
+const SHOP_CATEGORIES = [
+  'Grocery & Provision Store',
+  'Supermarket & Kirana',
+  'Pharmacy & Medical',
+  'Bakery & Dairy',
+  'Apparel & Footwear',
+  'Electronics & Mobile',
+  'Hardware & General Store',
+  'Other Retail Shop',
+];
+
+const COUNTRY_OPTIONS = [
+  { value: 'India', label: 'India (IN)' },
+  { value: 'United Arab Emirates', label: 'United Arab Emirates (AE)' },
+  { value: 'Singapore', label: 'Singapore (SG)' },
+  { value: 'United Kingdom', label: 'United Kingdom (GB)' },
+  { value: 'United States', label: 'United States (US)' },
+  { value: 'Other', label: 'Other Region' },
+];
 
 export default function SignupPage() {
   const { signup } = useAuth();
@@ -12,6 +46,8 @@ export default function SignupPage() {
   const [form, setForm] = useState({
     fullName: '',
     shopName: '',
+    businessCategory: SHOP_CATEGORIES[0],
+    location: COUNTRY_OPTIONS[0].value,
     email: location.state?.prefillEmail || '',
     phone: '',
     password: '',
@@ -67,6 +103,8 @@ export default function SignupPage() {
       await signup({
         fullName: form.fullName.trim(),
         shopName: form.shopName.trim(),
+        businessCategory: form.businessCategory,
+        location: form.location,
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password,
@@ -83,157 +121,189 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="auth-shell">
-      <div className="auth-brand-panel">
-        <div>
-          <Link
-            to="/"
-            className="saas-brand"
-            style={{ color: '#ffffff', marginBottom: 42, display: 'inline-flex' }}
-          >
-            <span className="saas-brand-mark">
-              <Mic size={19} />
+    <div className="luxury-auth-page">
+      <PublicNavbar />
+
+      <main className="luxury-auth-main">
+        <div className="luxury-auth-card luxury-auth-card-wide">
+          <div className="luxury-auth-header">
+            <span className="luxury-auth-kicker">
+              <Sparkles size={13} />
+              DukaanAI Merchant Onboarding
             </span>
-            <span className="saas-brand-text">DukaanAI</span>
-          </Link>
-
-          <h1 style={{ fontSize: '2.1rem', fontWeight: 800, lineHeight: 1.15, marginBottom: 16 }}>
-            Set up your voice-powered shop in under a minute.
-          </h1>
-          <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.6, maxWidth: 420 }}>
-            Every account receives its own isolated inventory catalog, sales ledger, profit
-            analytics, and persistent assistant chat history.
-          </p>
-
-          <div style={{ display: 'grid', gap: 14, marginTop: 34 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#e2e8f0' }}>
-              <CheckCircle2 size={18} color="#34d399" />
-              <span>Record multi-item sales by voice or text</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#e2e8f0' }}>
-              <CheckCircle2 size={18} color="#34d399" />
-              <span>Always confirm transaction totals before updating stock</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#e2e8f0' }}>
-              <CheckCircle2 size={18} color="#34d399" />
-              <span>Full control to add, edit, and restock products</span>
-            </div>
-          </div>
-        </div>
-
-        <div style={{ fontSize: '0.84rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ShieldCheck size={15} />
-          <span>Built on Node.js, Express, MongoDB &amp; React</span>
-        </div>
-      </div>
-
-      <div className="auth-form-panel">
-        <div className="auth-card" style={{ maxWidth: 520 }}>
-          <div style={{ marginBottom: 18 }}>
-            <Link
-              to="/"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                fontSize: '0.84rem',
-                color: '#64748b',
-                textDecoration: 'none',
-                fontWeight: 600,
-                marginBottom: 12,
-              }}
-            >
-              <ArrowLeft size={14} />
-              Back to Home
-            </Link>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Create your DukaanAI account</h2>
-            <p style={{ fontSize: '0.9rem', color: '#64748b', marginTop: 4 }}>
-              Register your shop to start managing sales and inventory with voice.
+            <h1 className="luxury-auth-title">Create Your Shop Account</h1>
+            <p className="luxury-auth-subtitle">
+              Manage your shop billing, live stock tracking, and daily profit through simple voice
+              commands.
             </p>
           </div>
 
           <AlertBanner tone="danger" message={error} onDismiss={() => setError('')} />
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="form-grid" style={{ marginTop: 14 }}>
-              <div className="form-field">
-                <label className="form-label" htmlFor="signup-name">
-                  Full Name
+          <form
+            onSubmit={handleSubmit}
+            className="luxury-auth-form"
+            style={{ marginTop: error ? 16 : 0 }}
+            noValidate
+          >
+            <div className="luxury-auth-grid-2">
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-name">
+                  Full Name *
                 </label>
-                <input
-                  id="signup-name"
-                  className="input"
-                  value={form.fullName}
-                  onChange={(e) => updateField('fullName', e.target.value)}
-                  placeholder="Ramesh Kumar"
-                  required
-                />
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <User size={17} />
+                  </span>
+                  <input
+                    id="signup-name"
+                    className="luxury-input"
+                    value={form.fullName}
+                    onChange={(e) => updateField('fullName', e.target.value)}
+                    placeholder="Ramesh Kumar"
+                    autoComplete="name"
+                    required
+                  />
+                </div>
               </div>
 
-              <div className="form-field">
-                <label className="form-label" htmlFor="signup-shop">
-                  Shop Name
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-email">
+                  Business Email *
                 </label>
-                <input
-                  id="signup-shop"
-                  className="input"
-                  value={form.shopName}
-                  onChange={(e) => updateField('shopName', e.target.value)}
-                  placeholder="Sri Lakshmi Provision Store"
-                  required
-                />
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <Mail size={17} />
+                  </span>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    className="luxury-input"
+                    value={form.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    placeholder="ramesh@yourshop.in"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
               </div>
 
-              <div className="form-field">
-                <label className="form-label" htmlFor="signup-email">
-                  Email Address
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-shop">
+                  Shop / Business Name *
                 </label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  className="input"
-                  value={form.email}
-                  onChange={(e) => updateField('email', e.target.value)}
-                  placeholder="ramesh@yourshop.in"
-                  autoComplete="email"
-                  required
-                />
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <Building2 size={17} />
+                  </span>
+                  <input
+                    id="signup-shop"
+                    className="luxury-input"
+                    value={form.shopName}
+                    onChange={(e) => updateField('shopName', e.target.value)}
+                    placeholder="Sri Lakshmi Provision Store"
+                    required
+                  />
+                </div>
               </div>
 
-              <div className="form-field">
-                <label className="form-label" htmlFor="signup-phone">
-                  Phone Number
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-category">
+                  Shop Type *
                 </label>
-                <input
-                  id="signup-phone"
-                  type="tel"
-                  className="input"
-                  value={form.phone}
-                  onChange={(e) => updateField('phone', e.target.value)}
-                  placeholder="+91 98765 43210"
-                  required
-                />
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <ShoppingBag size={17} />
+                  </span>
+                  <select
+                    id="signup-category"
+                    className="luxury-select"
+                    value={form.businessCategory}
+                    onChange={(e) => updateField('businessCategory', e.target.value)}
+                  >
+                    {SHOP_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="luxury-select-chevron" aria-hidden="true">
+                    <ChevronDown size={16} />
+                  </span>
+                </div>
               </div>
 
-              <div className="form-field">
-                <label className="form-label" htmlFor="signup-password">
-                  Password
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-location">
+                  Country *
                 </label>
-                <div className="input-icon-wrap">
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <Globe size={17} />
+                  </span>
+                  <select
+                    id="signup-location"
+                    className="luxury-select"
+                    value={form.location}
+                    onChange={(e) => updateField('location', e.target.value)}
+                  >
+                    {COUNTRY_OPTIONS.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="luxury-select-chevron" aria-hidden="true">
+                    <ChevronDown size={16} />
+                  </span>
+                </div>
+              </div>
+
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-phone">
+                  Phone Number *
+                </label>
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <Phone size={17} />
+                  </span>
+                  <input
+                    id="signup-phone"
+                    type="tel"
+                    className="luxury-input"
+                    value={form.phone}
+                    onChange={(e) => updateField('phone', e.target.value)}
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="luxury-field">
+                <div className="luxury-label-row">
+                  <label className="luxury-label" htmlFor="signup-password">
+                    Password *
+                  </label>
+                  <span className="luxury-label-hint">(Min. 6 characters)</span>
+                </div>
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <Lock size={17} />
+                  </span>
                   <input
                     id="signup-password"
                     type={showPassword ? 'text' : 'password'}
-                    className="input"
-                    style={{ paddingRight: 40 }}
+                    className="luxury-input luxury-input-has-toggle"
                     value={form.password}
                     onChange={(e) => updateField('password', e.target.value)}
-                    placeholder="Min 6 characters"
+                    placeholder="Enter password"
                     autoComplete="new-password"
                     required
                   />
                   <button
                     type="button"
-                    className="input-toggle-btn"
+                    className="luxury-input-toggle"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
@@ -242,16 +312,18 @@ export default function SignupPage() {
                 </div>
               </div>
 
-              <div className="form-field">
-                <label className="form-label" htmlFor="signup-confirm">
-                  Confirm Password
+              <div className="luxury-field">
+                <label className="luxury-label" htmlFor="signup-confirm">
+                  Confirm Password *
                 </label>
-                <div className="input-icon-wrap">
+                <div className="luxury-input-wrap">
+                  <span className="luxury-input-icon" aria-hidden="true">
+                    <Lock size={17} />
+                  </span>
                   <input
                     id="signup-confirm"
                     type={showConfirm ? 'text' : 'password'}
-                    className="input"
-                    style={{ paddingRight: 40 }}
+                    className="luxury-input luxury-input-has-toggle"
                     value={form.confirmPassword}
                     onChange={(e) => updateField('confirmPassword', e.target.value)}
                     placeholder="Re-enter password"
@@ -260,7 +332,7 @@ export default function SignupPage() {
                   />
                   <button
                     type="button"
-                    className="input-toggle-btn"
+                    className="luxury-input-toggle"
                     onClick={() => setShowConfirm((v) => !v)}
                     aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
                   >
@@ -269,42 +341,22 @@ export default function SignupPage() {
                 </div>
               </div>
 
-              <div className="form-field full" style={{ gap: 10, marginTop: 4 }}>
-                <label
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
-                    fontSize: '0.85rem',
-                    color: '#334155',
-                    cursor: 'pointer',
-                  }}
-                >
+              <div className="luxury-field full luxury-check-box">
+                <label className="luxury-check-label align-top">
                   <input
                     type="checkbox"
-                    style={{ marginTop: 3 }}
                     checked={form.seedStarterCatalog}
                     onChange={(e) => updateField('seedStarterCatalog', e.target.checked)}
                   />
                   <span>
                     Pre-populate my store with 6 starter retail staples (Rice, Cooking oil, Sugar,
-                    Milk, Wheat flour, Tea powder) so I can test voice commands right away.
+                    Milk, Wheat flour, Tea powder) to test voice commands right away.
                   </span>
                 </label>
 
-                <label
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
-                    fontSize: '0.85rem',
-                    color: '#334155',
-                    cursor: 'pointer',
-                  }}
-                >
+                <label className="luxury-check-label align-top">
                   <input
                     type="checkbox"
-                    style={{ marginTop: 3 }}
                     checked={form.acceptTerms}
                     onChange={(e) => updateField('acceptTerms', e.target.checked)}
                   />
@@ -316,31 +368,20 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ width: '100%', marginTop: 18 }}
-              disabled={submitting}
-            >
-              {submitting ? 'Creating Account...' : 'Create Account'}
+            <button type="submit" className="luxury-btn-dark" disabled={submitting}>
+              <span>{submitting ? 'Creating Account...' : 'Register & Start Onboarding'}</span>
+              {!submitting && <ArrowRight size={17} />}
             </button>
           </form>
 
-          <p
-            style={{
-              textAlign: 'center',
-              fontSize: '0.9rem',
-              color: '#64748b',
-              marginTop: 18,
-            }}
-          >
-            Already have an account?{' '}
-            <Link to="/login" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}>
-              Log in here
+          <p className="luxury-auth-footer-note">
+            Already have a shop account?{' '}
+            <Link to="/login" className="luxury-auth-link">
+              Sign in here
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, Mic, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import AlertBanner from '../components/AlertBanner';
+import PublicNavbar from '../components/PublicNavbar';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -71,126 +72,77 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-shell">
-      <div className="auth-brand-panel">
-        <div>
-          <Link
-            to="/"
-            className="saas-brand"
-            style={{ color: '#ffffff', marginBottom: 42, display: 'inline-flex' }}
-          >
-            <span className="saas-brand-mark">
-              <Mic size={19} />
+    <div className="luxury-auth-page">
+      <PublicNavbar />
+
+      <main className="luxury-auth-main">
+        <div className="luxury-auth-card">
+          <div className="luxury-auth-header">
+            <span className="luxury-auth-kicker">
+              <Sparkles size={13} />
+              Voice Retail Console
             </span>
-            <span className="saas-brand-text">DukaanAI</span>
-          </Link>
-
-          <h1 style={{ fontSize: '2.1rem', fontWeight: 800, lineHeight: 1.15, marginBottom: 16 }}>
-            Welcome back to your smart retail assistant.
-          </h1>
-          <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.6, maxWidth: 420 }}>
-            Log in to speak sales transactions, track real-time inventory, and check gross profit
-            from any device.
-          </p>
-
-          <div style={{ display: 'grid', gap: 14, marginTop: 34 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#e2e8f0' }}>
-              <CheckCircle2 size={18} color="#34d399" />
-              <span>Instant voice-to-sale confirmation flow</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#e2e8f0' }}>
-              <CheckCircle2 size={18} color="#34d399" />
-              <span>Automatic MongoDB inventory &amp; profit updates</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#e2e8f0' }}>
-              <CheckCircle2 size={18} color="#34d399" />
-              <span>Zero external AI API keys required</span>
-            </div>
-          </div>
-        </div>
-
-        <div style={{ fontSize: '0.84rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Lock size={14} />
-          <span>Salted scrypt password hashing &amp; isolated store records</span>
-        </div>
-      </div>
-
-      <div className="auth-form-panel">
-        <div className="auth-card">
-          <div style={{ marginBottom: 22 }}>
-            <Link
-              to="/"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                fontSize: '0.84rem',
-                color: '#64748b',
-                textDecoration: 'none',
-                fontWeight: 600,
-                marginBottom: 14,
-              }}
-            >
-              <ArrowLeft size={14} />
-              Back to Home
-            </Link>
-            <h2 style={{ fontSize: '1.55rem', fontWeight: 800 }}>Log in to DukaanAI</h2>
-            <p style={{ fontSize: '0.92rem', color: '#64748b', marginTop: 4 }}>
-              Enter your store credentials to open your assistant workspace.
+            <h1 className="luxury-auth-title">Log in to DukaanAI</h1>
+            <p className="luxury-auth-subtitle">
+              Enter your credentials to access your voice-powered shop operations.
             </p>
           </div>
 
           <AlertBanner tone="danger" message={error} onDismiss={() => setError('')} />
 
-          <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 16, marginTop: 16 }} noValidate>
-            <div className="form-field">
-              <label className="form-label" htmlFor="login-email">
-                Email Address
+          <form
+            onSubmit={handleSubmit}
+            className="luxury-auth-form"
+            style={{ marginTop: error ? 16 : 0 }}
+            noValidate
+          >
+            <div className="luxury-field">
+              <label className="luxury-label" htmlFor="login-email">
+                Business Email
               </label>
-              <input
-                id="login-email"
-                type="email"
-                className="input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="owner@yourshop.in"
-                autoComplete="email"
-                required
-              />
+              <div className="luxury-input-wrap">
+                <span className="luxury-input-icon" aria-hidden="true">
+                  <Mail size={17} />
+                </span>
+                <input
+                  id="login-email"
+                  type="email"
+                  className="luxury-input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="owner@yourshop.in"
+                  autoComplete="email"
+                  required
+                />
+              </div>
             </div>
 
-            <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label className="form-label" htmlFor="login-password">
+            <div className="luxury-field">
+              <div className="luxury-label-row">
+                <label className="luxury-label" htmlFor="login-password">
                   Password
                 </label>
                 <button
                   type="button"
+                  className="luxury-forgot-link"
                   onClick={() => {
                     setForgotEmail(email);
                     setForgotMessage('');
                     setForgotError('');
                     setForgotOpen(true);
                   }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#2563eb',
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    padding: 0,
-                  }}
                 >
                   Forgot password?
                 </button>
               </div>
-              <div className="input-icon-wrap">
+              <div className="luxury-input-wrap">
+                <span className="luxury-input-icon" aria-hidden="true">
+                  <Lock size={17} />
+                </span>
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
-                  className="input"
-                  style={{ paddingRight: 42 }}
+                  className="luxury-input luxury-input-has-toggle"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
@@ -199,7 +151,7 @@ export default function LoginPage() {
                 />
                 <button
                   type="button"
-                  className="input-toggle-btn"
+                  className="luxury-input-toggle"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
@@ -208,56 +160,40 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                fontSize: '0.88rem',
-                color: '#334155',
-                cursor: 'pointer',
-              }}
-            >
+            <label className="luxury-check-label">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
               />
-              Remember me on this device
+              <span>Remember this device for 30 days</span>
             </label>
 
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? 'Signing in...' : 'Login'}
+            <button type="submit" className="luxury-btn-dark" disabled={submitting}>
+              <span>{submitting ? 'Signing In...' : 'Sign In to Console'}</span>
+              {!submitting && <ArrowRight size={17} />}
             </button>
           </form>
 
-          <div className="auth-divider">or test immediately with demo store</div>
+          <div className="auth-divider">or preview with sample store</div>
 
           <button
             type="button"
-            className="btn btn-secondary"
-            style={{ width: '100%' }}
+            className="luxury-btn-secondary"
             onClick={handleFillDemoAccount}
           >
-            <Sparkles size={16} color="#2563eb" />
-            Fill Demo Retail Store Account
+            <Sparkles size={15} color="#0284c7" />
+            <span>Fill Demo Retail Store Account</span>
           </button>
 
-          <p
-            style={{
-              textAlign: 'center',
-              fontSize: '0.9rem',
-              color: '#64748b',
-              marginTop: 20,
-            }}
-          >
-            Don&apos;t have a shop account yet?{' '}
-            <Link to="/signup" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}>
-              Sign up for free
+          <p className="luxury-auth-footer-note">
+            Don&apos;t have an account yet?{' '}
+            <Link to="/signup" className="luxury-auth-link">
+              Register here
             </Link>
           </p>
         </div>
-      </div>
+      </main>
 
       {forgotOpen && (
         <div

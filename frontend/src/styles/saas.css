@@ -99,6 +99,16 @@
   padding: 10px 22px !important;
 }
 
+.saas-nav-pill-active {
+  border-color: #93c5fd !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+.saas-nav-cta-active {
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
+}
+
 .btn-pill {
   border-radius: 999px !important;
   padding: 10px 20px !important;
@@ -1188,70 +1198,337 @@
   }
 }
 
-/* ---------- Auth Pages (/login & /signup) ---------- */
-.auth-shell {
+/* ---------- Auth Pages (/login & /signup) – Luxury Centered SaaS Style ---------- */
+.luxury-auth-page {
+  position: relative;
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  background: var(--bg-canvas);
+  padding-top: 72px;
+  background: radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.95), transparent 48%),
+    radial-gradient(circle at 82% 24%, rgba(191, 219, 254, 0.44), transparent 50%),
+    linear-gradient(135deg, #f9fbff 0%, #eff5ff 50%, #e5eeff 100%);
+  overflow-x: clip;
 }
 
-.auth-brand-panel {
-  background: #0f172a;
-  color: #ffffff;
-  padding: 48px 44px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.luxury-auth-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(to right, rgba(37, 99, 235, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.032) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.auth-brand-panel h1,
-.auth-brand-panel h2 {
-  color: #ffffff;
-}
-
-.auth-form-panel {
+.luxury-auth-main {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - 72px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 36px 24px;
+  padding: clamp(24px, 4.5vh, 52px) 20px;
 }
 
-.auth-card {
+.luxury-auth-card {
   width: 100%;
-  max-width: 470px;
-  background: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-md);
+  max-width: 496px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 24px;
+  padding: clamp(28px, 3.8vw, 44px) clamp(24px, 3.8vw, 44px);
+  box-shadow: 0 26px 64px rgba(15, 23, 42, 0.08), 0 4px 18px rgba(37, 99, 235, 0.045);
 }
 
-.input-icon-wrap {
+.luxury-auth-card-wide {
+  max-width: 680px;
+}
+
+.luxury-auth-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.luxury-auth-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #0284c7;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.luxury-auth-title {
+  font-size: clamp(1.6rem, 2.2vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.luxury-auth-subtitle {
+  font-size: 0.94rem;
+  color: #64748b;
+  line-height: 1.55;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.luxury-auth-form {
+  display: grid;
+  gap: 17px;
+}
+
+.luxury-auth-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.luxury-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.luxury-field.full {
+  grid-column: 1 / -1;
+}
+
+.luxury-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.luxury-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.005em;
+}
+
+.luxury-label-hint {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.luxury-forgot-link {
+  background: none;
+  border: none;
+  color: #0284c7;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.16s ease;
+}
+
+.luxury-forgot-link:hover {
+  color: #0369a1;
+  text-decoration: underline;
+}
+
+.luxury-input-wrap {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.input-toggle-btn {
+.luxury-input-icon {
+  position: absolute;
+  left: 14px;
+  color: #94a3b8;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.16s ease;
+}
+
+.luxury-input-wrap:focus-within .luxury-input-icon {
+  color: #0284c7;
+}
+
+.luxury-input,
+.luxury-select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px 0 42px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.93rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.luxury-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.luxury-input:hover,
+.luxury-select:hover {
+  border-color: #cbd5e1;
+}
+
+.luxury-input:focus,
+.luxury-select:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.12);
+}
+
+.luxury-input-has-toggle {
+  padding-right: 42px;
+}
+
+.luxury-select {
+  appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.luxury-select-chevron {
+  position: absolute;
+  right: 13px;
+  color: #64748b;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.luxury-input-toggle {
   position: absolute;
   right: 10px;
   top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: #94a3b8;
   cursor: pointer;
-  padding: 4px;
+  padding: 5px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.luxury-input-toggle:hover {
+  color: #334155;
+  background: #f1f5f9;
+}
+
+.luxury-check-label {
   display: flex;
   align-items: center;
+  gap: 10px;
+  font-size: 0.87rem;
+  color: #475569;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.luxury-check-label.align-top {
+  align-items: flex-start;
+  line-height: 1.45;
+  font-size: 0.84rem;
+}
+
+.luxury-check-label input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  accent-color: #0284c7;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.luxury-check-label.align-top input[type='checkbox'] {
+  margin-top: 2px;
+}
+
+.luxury-check-box {
+  display: grid;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.luxury-btn-dark {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #162238 0%, #0b1324 100%);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.luxury-btn-dark:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #1d2d4a 0%, #101b33 100%);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.28);
+}
+
+.luxury-btn-dark:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.luxury-btn-secondary {
+  width: 100%;
+  height: 44px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.luxury-btn-secondary:hover {
+  background: #f8fbff;
+  border-color: #cbd5e1;
 }
 
 .auth-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 18px 0;
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  margin: 18px 0 14px;
+  color: #94a3b8;
+  font-size: 0.79rem;
+  font-weight: 500;
 }
 
 .auth-divider::before,
@@ -1259,16 +1536,35 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--border-light);
+  background: #e2e8f0;
 }
 
-@media (max-width: 920px) {
-  .auth-shell {
-    grid-template-columns: 1fr;
+.luxury-auth-footer-note {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-top: 22px;
+}
+
+.luxury-auth-link {
+  color: #0284c7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.luxury-auth-link:hover {
+  color: #0369a1;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .luxury-auth-main {
+    padding: 20px 14px 32px;
   }
 
-  .auth-brand-panel {
-    display: none;
+  .luxury-auth-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }
 
