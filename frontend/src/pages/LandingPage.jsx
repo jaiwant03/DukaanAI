@@ -5,24 +5,41 @@ import {
   ArrowRight,
   BarChart3,
   Bell,
-  BookOpen,
-  Calculator,
+  Box,
   CheckCircle2,
   ChevronDown,
   Clock,
   Globe,
   IndianRupee,
   Layers,
+  Lightbulb,
   Menu,
   Mic,
   Package,
+  Play,
+  Rocket,
+  Send,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
+  Store,
   TrendingUp,
   X,
+  Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useStore } from '../context/StoreContext';
+import { formatINR } from '../utils/formatters';
+
+const HERO_SIX_HIGHLIGHTS = [
+  { icon: Mic, label: 'Voice-Based Sales Recording' },
+  { icon: Box, label: 'Smart Inventory Management' },
+  { icon: BarChart3, label: 'Sales & Profit Analysis' },
+  { icon: ShoppingCart, label: 'Purchase & Stock Tracking' },
+  { icon: Lightbulb, label: 'Business Insights' },
+  { icon: Globe, label: 'Multilingual Support' },
+];
 
 const PROBLEMS = [
   {
@@ -169,7 +186,7 @@ const FAQS = [
   },
   {
     q: 'Does DukaanAI require an AI API key?',
-    a: 'No. DukaanAI runs out of the box with zero external AI API keys using its deterministic local command parser. Optional external LLM integration can be configured in backend environment variables if desired.',
+    a: 'No. DukaanAI runs out of the box with zero external AI API keys using its deterministic local command parser. Optional external LLM integration (Groq, OpenAI, or Gemini) can be enabled in backend environment variables.',
   },
   {
     q: 'Is my business data stored securely?',
@@ -198,12 +215,16 @@ const INFO_MODALS = {
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
+  const { overview } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState('home');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [previewStep, setPreviewStep] = useState(2); // 1 = preview awaiting confirm, 2 = confirmed
+  const [previewStep, setPreviewStep] = useState(2);
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [infoModalKey, setInfoModalKey] = useState(null);
 
   const scrollToSection = (id) => {
+    setActiveNav(id);
     setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
@@ -211,9 +232,22 @@ export default function LandingPage() {
     }
   };
 
+  // Use real authenticated store data when signed in; otherwise clearly labeled sample demo store preview
+  const isLiveUserOverview = Boolean(isAuthenticated && overview);
+  const heroSales = isLiveUserOverview ? formatINR(overview.today?.revenue || 0) : '₹750';
+  const heroProducts = isLiveUserOverview
+    ? overview.inventorySummary?.totalProducts ?? 0
+    : 6;
+  const heroLowStock = isLiveUserOverview
+    ? overview.inventorySummary?.lowStockCount ?? 0
+    : 0;
+  const heroProfit = isLiveUserOverview
+    ? formatINR(overview.today?.grossProfit || 0)
+    : '₹150';
+
   return (
     <div className="landing-page">
-      {/* Section 1: Sticky Navbar */}
+      {/* 1. Clean White Sticky Navbar */}
       <header className="saas-navbar">
         <div className="saas-nav-inner">
           <button
@@ -223,54 +257,44 @@ export default function LandingPage() {
             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
           >
             <span className="saas-brand-mark" aria-hidden="true">
-              <Mic size={19} strokeWidth={2.4} />
+              <ShoppingBag size={20} strokeWidth={2.3} />
             </span>
             <span className="saas-brand-text">DukaanAI</span>
           </button>
 
           <nav className="saas-nav-links" aria-label="Landing navigation">
-            <button type="button" className="saas-nav-link" onClick={() => scrollToSection('home')}>
-              Home
-            </button>
-            <button
-              type="button"
-              className="saas-nav-link"
-              onClick={() => scrollToSection('features')}
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              className="saas-nav-link"
-              onClick={() => scrollToSection('how-it-works')}
-            >
-              How It Works
-            </button>
-            <button
-              type="button"
-              className="saas-nav-link"
-              onClick={() => scrollToSection('benefits')}
-            >
-              Benefits
-            </button>
-            <button type="button" className="saas-nav-link" onClick={() => scrollToSection('faq')}>
-              FAQ
-            </button>
+            {[
+              { id: 'home', label: 'Home' },
+              { id: 'features', label: 'Features' },
+              { id: 'how-it-works', label: 'How It Works' },
+              { id: 'benefits', label: 'Benefits' },
+              { id: 'faq', label: 'FAQ' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`saas-nav-link ${activeNav === item.id ? 'active' : ''}`}
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
           <div className="saas-nav-actions">
             {isAuthenticated ? (
-              <Link to="/app" className="btn btn-primary btn-sm">
-                Open DukaanAI Chatbot
+              <Link to="/app" className="btn btn-primary btn-pill-sm">
+                Open Chatbot
                 <ArrowRight size={15} />
               </Link>
             ) : (
               <>
-                <Link to="/login" className="btn btn-ghost btn-sm">
+                <Link to="/login" className="btn btn-secondary btn-pill-sm">
                   Login
                 </Link>
-                <Link to="/signup" className="btn btn-primary btn-sm">
+                <Link to="/signup" className="btn btn-primary btn-pill-sm">
                   Get Started
+                  <ArrowRight size={15} />
                 </Link>
               </>
             )}
@@ -317,15 +341,15 @@ export default function LandingPage() {
             </button>
             <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
               {isAuthenticated ? (
-                <Link to="/app" className="btn btn-primary btn-sm" style={{ flex: 1 }}>
+                <Link to="/app" className="btn btn-primary btn-pill-sm" style={{ flex: 1 }}>
                   Open Chatbot
                 </Link>
               ) : (
                 <>
-                  <Link to="/login" className="btn btn-secondary btn-sm" style={{ flex: 1 }}>
+                  <Link to="/login" className="btn btn-secondary btn-pill-sm" style={{ flex: 1 }}>
                     Login
                   </Link>
-                  <Link to="/signup" className="btn btn-primary btn-sm" style={{ flex: 1 }}>
+                  <Link to="/signup" className="btn btn-primary btn-pill-sm" style={{ flex: 1 }}>
                     Get Started
                   </Link>
                 </>
@@ -335,141 +359,297 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Section 2: Hero Section */}
+      {/* 2. Hero Section */}
       <section id="home" className="hero-section">
         <div className="hero-grid">
+          {/* Left Column */}
           <div>
-            <span className="section-kicker">
-              <Sparkles size={13} />
-              Voice-First Retail Assistant
+            <span className="hero-kicker-pill">
+              <Sparkles size={14} color="#2563eb" />
+              AI-Powered Business Assistant
             </span>
-            <h1 className="hero-title">Your Shop. Your Voice. Your Business, Simplified.</h1>
+
+            <h1 className="hero-title">
+              Your Shop. Your Voice.
+              <br />
+              Your Business,{' '}
+              <span className="hero-highlight-word">
+                Simplified.
+                <svg
+                  className="hero-underline-svg"
+                  viewBox="0 0 220 14"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 10.5C58 3.5 148 2.5 217 8.5"
+                    stroke="#3B82F6"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </h1>
+
             <p className="hero-subtitle">
-              Meet DukaanAI – your intelligent business assistant that helps you manage sales,
-              inventory, purchases and profits through simple voice commands.
+              Meet <strong>DukaanAI</strong> – your intelligent business assistant that helps you
+              manage sales, inventory, purchases and profits through simple voice commands.
             </p>
+
             <div className="hero-cta-row">
-              <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary">
-                {isAuthenticated ? 'Go to Chatbot Workspace' : 'Start for Free'}
+              <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary btn-pill">
+                <Rocket size={17} />
+                {isAuthenticated ? 'Open Chatbot' : 'Start for Free'}
                 <ArrowRight size={17} />
               </Link>
+
               <button
                 type="button"
-                className="btn btn-secondary"
-                onClick={() => scrollToSection('features')}
+                className="watch-demo-btn"
+                onClick={() => setDemoModalOpen(true)}
               >
-                Explore Features
+                <span className="watch-demo-play" aria-hidden="true">
+                  <Play size={13} fill="#ffffff" />
+                </span>
+                Watch Demo
               </button>
             </div>
-            <div className="hero-trust-row">
-              <span className="hero-trust-item">
-                <CheckCircle2 size={15} color="#059669" />
-                Zero external AI API keys required
-              </span>
-              <span className="hero-trust-item">
-                <CheckCircle2 size={15} color="#059669" />
-                Confirm before saving to MongoDB
-              </span>
-              <span className="hero-trust-item">
-                <CheckCircle2 size={15} color="#059669" />
-                Voice + text command fallback
-              </span>
+
+            {/* Truthful capability highlights (no fabricated user counts or ratings) */}
+            <div className="hero-capabilities-row" aria-label="Core capabilities">
+              <div className="hero-cap-item">
+                <span className="hero-cap-icon">
+                  <Store size={18} color="#2563eb" />
+                </span>
+                <div>
+                  <div className="hero-cap-title">Voice-First</div>
+                  <div className="hero-cap-sub">Speak &amp; Confirm Sales</div>
+                </div>
+              </div>
+
+              <div className="hero-cap-item">
+                <span className="hero-cap-icon">
+                  <ShieldCheck size={18} color="#d97706" />
+                </span>
+                <div>
+                  <div className="hero-cap-title">Zero API Keys</div>
+                  <div className="hero-cap-sub">Local Parser Built In</div>
+                </div>
+              </div>
+
+              <div className="hero-cap-item">
+                <span className="hero-cap-icon">
+                  <Zap size={18} color="#2563eb" />
+                </span>
+                <div>
+                  <div className="hero-cap-title">MongoDB Sync</div>
+                  <div className="hero-cap-sub">Auto Stock &amp; Profit</div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Realistic Product Dashboard Preview */}
-          <div className="hero-visual-stack">
-            <div className="hero-product-frame" aria-label="Sample Store Preview">
-              <div className="hero-frame-topbar">
-                <div className="window-dots">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <span>DukaanAI Workspace · Sample Store Preview</span>
-                <span className="badge badge-blue" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
-                  Illustrative
+          {/* Right Column: Indian Retail Owner + Today's Business Overview + Voice Powered + Chatbot Phone */}
+          <div className="hero-showcase">
+            {/* Floating Today's Business Overview Card */}
+            <div className="hero-overview-float" aria-label="Today's Business Overview preview">
+              <div className="hero-overview-head">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <TrendingUp size={15} color="#059669" />
+                  <span>Today&apos;s Business Overview</span>
+                </span>
+                <span
+                  className={`badge ${isLiveUserOverview ? 'badge-success' : 'badge-blue'}`}
+                  style={{ fontSize: '0.68rem', padding: '2px 8px' }}
+                >
+                  {isLiveUserOverview ? 'Live Store' : 'Sample Preview'}
                 </span>
               </div>
 
-              <div className="hero-frame-body">
-                <div className="hero-kpi-mini-grid">
-                  <div className="hero-kpi-mini">
-                    <div className="hero-kpi-mini-label">Today&apos;s Sales</div>
-                    <div className="hero-kpi-mini-val tabular-nums">₹4,850</div>
-                  </div>
-                  <div className="hero-kpi-mini">
-                    <div className="hero-kpi-mini-label">Total Products</div>
-                    <div className="hero-kpi-mini-val tabular-nums">24 SKUs</div>
-                  </div>
-                  <div className="hero-kpi-mini">
-                    <div className="hero-kpi-mini-label">Inventory Alerts</div>
-                    <div className="hero-kpi-mini-val tabular-nums" style={{ color: '#d97706' }}>
-                      2 Low
-                    </div>
-                  </div>
-                  <div className="hero-kpi-mini" style={{ background: '#ecfdf5', borderColor: '#a7f3d0' }}>
-                    <div className="hero-kpi-mini-label" style={{ color: '#047857' }}>
-                      Gross Profit
-                    </div>
-                    <div className="hero-kpi-mini-val tabular-nums" style={{ color: '#059669' }}>
-                      ₹940
-                    </div>
-                  </div>
+              <div className="hero-overview-tiles">
+                <div className="overview-mini-tile blue">
+                  <ShoppingBag size={14} color="#2563eb" />
+                  <div className="overview-mini-val tabular-nums">{heroSales}</div>
+                  <div className="overview-mini-lbl">Sales Today</div>
                 </div>
-
-                <div className="hero-voice-card">
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: 8,
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        fontSize: '0.78rem',
-                        fontWeight: 700,
-                        color: '#2563eb',
-                      }}
-                    >
-                      <Mic size={14} />
-                      Voice Command Captured
-                    </span>
-                    <span style={{ fontSize: '0.74rem', color: '#64748b' }}>Verified Preview</span>
-                  </div>
-                  <p style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0f172a', marginBottom: 10 }}>
-                    &ldquo;I sold 5 packets of rice and 3 litres of cooking oil.&rdquo;
-                  </p>
-                  <div className="mini-ui-preview" style={{ marginTop: 0, background: '#ffffff' }}>
-                    <div className="mini-ui-row">
-                      <span>Rice packet (5 × ₹60)</span>
-                      <strong className="tabular-nums">₹300</strong>
-                    </div>
-                    <div className="mini-ui-row">
-                      <span>Cooking oil (3 × ₹150)</span>
-                      <strong className="tabular-nums">₹450</strong>
-                    </div>
-                    <div className="mini-ui-row">
-                      <span style={{ color: '#059669', fontWeight: 700 }}>Gross Profit</span>
-                      <strong className="tabular-nums" style={{ color: '#059669' }}>
-                        ₹150
-                      </strong>
-                    </div>
-                  </div>
+                <div className="overview-mini-tile green">
+                  <Package size={14} color="#059669" />
+                  <div className="overview-mini-val tabular-nums">{heroProducts}</div>
+                  <div className="overview-mini-lbl">Products</div>
+                </div>
+                <div className="overview-mini-tile amber">
+                  <Bell size={14} color="#ea580c" />
+                  <div className="overview-mini-val tabular-nums">{heroLowStock}</div>
+                  <div className="overview-mini-lbl">Low Stock</div>
+                </div>
+                <div className="overview-mini-tile indigo">
+                  <TrendingUp size={14} color="#4f46e5" />
+                  <div className="overview-mini-val tabular-nums">{heroProfit}</div>
+                  <div className="overview-mini-lbl">Profit</div>
                 </div>
               </div>
             </div>
 
-            <div className="hero-floating-pill">
-              <CheckCircle2 size={16} color="#34d399" />
-              <span>Stock updated automatically on confirmation</span>
+            {/* Indian Retail Shop Owner Photograph */}
+            <div className="hero-arch-backdrop">
+              <img
+                src="/images/shop-owner.jpg"
+                alt="Indian retail shop owner using DukaanAI voice assistant at his store counter"
+                className="hero-owner-img"
+              />
+            </div>
+
+            {/* Subtle Voice Arc Decoration */}
+            <svg
+              className="hero-sound-arcs"
+              width="42"
+              height="42"
+              viewBox="0 0 42 42"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 14C15 17 15 25 10 28"
+                stroke="#3B82F6"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M19 8C27 14 27 28 19 34"
+                stroke="#60A5FA"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {/* Floating Voice Powered Pill */}
+            <div className="hero-voice-powered-pill">
+              <span className="voice-powered-badge">
+                <Mic size={19} />
+              </span>
+              <div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a' }}>
+                  Voice Powered
+                </div>
+                <div style={{ fontSize: '0.73rem', color: '#64748b', fontWeight: 500 }}>
+                  Just speak, we&apos;ll handle the rest!
+                </div>
+              </div>
+            </div>
+
+            {/* Premium Chatbot Phone Mockup */}
+            <div className="hero-phone-mockup" aria-label="DukaanAI mobile chatbot preview">
+              <div className="phone-screen">
+                <div className="phone-notch" />
+                <div className="phone-app-header">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <span
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: 7,
+                        background: '#2563eb',
+                        color: '#ffffff',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <ShoppingBag size={13} />
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#0f172a' }}>
+                        DukaanAI
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '0.64rem',
+                          color: '#059669',
+                          fontWeight: 700,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: '50%',
+                            background: '#10b981',
+                          }}
+                        />
+                        Online
+                      </div>
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700 }}>•••</span>
+                </div>
+
+                <div className="phone-chat-body">
+                  <div className="phone-bubble-user">I sold 5 packets of rice today.</div>
+
+                  <div className="phone-bubble-ai">
+                    Great! I&apos;ve recorded your sale of 5 packets of rice. Your inventory has
+                    been updated.
+                  </div>
+
+                  <div className="phone-confirm-chip">
+                    <CheckCircle2 size={18} color="#059669" style={{ flexShrink: 0 }} />
+                    <div>
+                      <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46' }}>
+                        Sale Confirmed!
+                      </div>
+                      <div style={{ fontSize: '0.67rem', color: '#047857', fontWeight: 600 }}>
+                        ₹300 · 5 packets
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="phone-mic-dock">
+                  <div className="phone-wave-bars" aria-hidden="true">
+                    <span style={{ height: 8 }} />
+                    <span style={{ height: 15 }} />
+                    <span style={{ height: 10 }} />
+                    <span style={{ height: 18 }} />
+                    <span style={{ height: 11 }} />
+                  </div>
+                  <div className="phone-mic-circle" aria-hidden="true">
+                    <Mic size={17} />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div className="phone-wave-bars" aria-hidden="true">
+                      <span style={{ height: 12 }} />
+                      <span style={{ height: 17 }} />
+                      <span style={{ height: 9 }} />
+                    </div>
+                    <Send size={14} color="#2563eb" />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* 6 Feature Highlights Strip at Bottom of Hero */}
+        <div className="hero-feature-strip" aria-label="Six core capabilities">
+          {HERO_SIX_HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                className="hero-strip-item"
+                onClick={() => scrollToSection('features')}
+              >
+                <span className="hero-strip-icon">
+                  <Icon size={22} strokeWidth={2} />
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -563,7 +743,15 @@ export default function LandingPage() {
                 Record sales naturally by speaking.
               </p>
               <div className="mini-ui-preview">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#2563eb', fontWeight: 700 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    color: '#2563eb',
+                    fontWeight: 700,
+                  }}
+                >
                   <Mic size={15} />
                   <span>Listening (en-IN)</span>
                 </div>
@@ -656,7 +844,15 @@ export default function LandingPage() {
                 Get notified about low-stock products.
               </p>
               <div className="mini-ui-preview">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#b45309', fontWeight: 700 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    color: '#b45309',
+                    fontWeight: 700,
+                  }}
+                >
                   <Bell size={15} />
                   <span>Threshold Reached</span>
                 </div>
@@ -720,7 +916,7 @@ export default function LandingPage() {
       </section>
 
       {/* Section 7: Interactive Chatbot Preview (Read-Only Demo) */}
-      <section className="landing-section">
+      <section id="chatbot-preview" className="landing-section">
         <div className="landing-inner">
           <div className="section-center-header">
             <span className="section-kicker">Chatbot Preview</span>
@@ -777,10 +973,7 @@ export default function LandingPage() {
                     I understood that you sold 5 packets of rice. Would you like to confirm this
                     transaction?
                   </p>
-                  <div
-                    className="mini-ui-preview"
-                    style={{ background: '#ffffff', marginTop: 10 }}
-                  >
+                  <div className="mini-ui-preview" style={{ background: '#ffffff', marginTop: 10 }}>
                     <div className="mini-ui-row">
                       <span>Rice packet × 5 packets</span>
                       <strong className="tabular-nums">₹300</strong>
@@ -848,7 +1041,15 @@ export default function LandingPage() {
             </div>
 
             <div className="landing-chat-footer">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#64748b', fontSize: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  color: '#64748b',
+                  fontSize: '0.85rem',
+                }}
+              >
                 <Mic size={16} color="#2563eb" />
                 <span>Ready for voice or text commands inside your workspace</span>
               </div>
@@ -938,10 +1139,8 @@ export default function LandingPage() {
       <section className="cta-banner">
         <div className="landing-inner">
           <h2>Your Business Deserves a Smarter Way to Grow.</h2>
-          <p>
-            Start managing your shop with the power of voice and intelligent automation.
-          </p>
-          <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary">
+          <p>Start managing your shop with the power of voice and intelligent automation.</p>
+          <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary btn-pill">
             Get Started with DukaanAI
             <ArrowRight size={17} />
           </Link>
@@ -954,7 +1153,7 @@ export default function LandingPage() {
           <div>
             <div className="saas-brand" style={{ marginBottom: 12 }}>
               <span className="saas-brand-mark" aria-hidden="true">
-                <Mic size={18} />
+                <ShoppingBag size={18} />
               </span>
               <span className="saas-brand-text">DukaanAI</span>
             </div>
@@ -1060,6 +1259,90 @@ export default function LandingPage() {
           </span>
         </div>
       </footer>
+
+      {/* Watch Demo Interactive Modal */}
+      {demoModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="DukaanAI Demo Walkthrough"
+          onClick={() => setDemoModalOpen(false)}
+        >
+          <div className="modal-card" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 12,
+              }}
+            >
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>DukaanAI 3-Step Voice Demo</h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setDemoModalOpen(false)}
+                aria-label="Close demo modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gap: 12 }}>
+              <div className="mini-ui-preview" style={{ marginTop: 0 }}>
+                <strong style={{ color: '#2563eb' }}>1. Speak or Type Command</strong>
+                <p style={{ marginTop: 4, color: '#334155' }}>
+                  &ldquo;I sold 5 packets of rice and 3 litres of cooking oil.&rdquo;
+                </p>
+              </div>
+              <div className="mini-ui-preview" style={{ marginTop: 0 }}>
+                <strong style={{ color: '#2563eb' }}>2. Verify Live Calculation Preview</strong>
+                <p style={{ marginTop: 4, color: '#334155' }}>
+                  Rice (5 × ₹60 = ₹300) + Cooking oil (3 × ₹150 = ₹450) → Revenue ₹750 · Cost ₹600 ·
+                  Gross Profit ₹150. Stock stays untouched until you confirm.
+                </p>
+              </div>
+              <div className="mini-ui-preview" style={{ marginTop: 0 }}>
+                <strong style={{ color: '#059669' }}>3. Confirm &amp; Auto-Update</strong>
+                <p style={{ marginTop: 4, color: '#334155' }}>
+                  MongoDB saves the sale, reduces Rice to 45 packets and Oil to 27 litres, updates
+                  insights, and reads back a spoken confirmation.
+                </p>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 10,
+                marginTop: 18,
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setDemoModalOpen(false);
+                  scrollToSection('chatbot-preview');
+                }}
+              >
+                View Interactive Preview
+              </button>
+              <Link
+                to={isAuthenticated ? '/app' : '/login'}
+                className="btn btn-primary btn-sm"
+                onClick={() => setDemoModalOpen(false)}
+              >
+                Try Live in App
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
       {infoModalKey && INFO_MODALS[infoModalKey] && (
         <div
