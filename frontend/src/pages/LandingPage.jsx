@@ -393,7 +393,7 @@ const INFO_MODALS = {
   },
 };
 
-const NAV_SPY_IDS = ['home', 'product', 'features', 'how-it-works', 'pricing'];
+const NAV_SPY_IDS = ['home', 'product', 'features', 'how-it-works', 'pricing', 'faq'];
 
 export default function LandingPage() {
   const navigate = useNavigate();
