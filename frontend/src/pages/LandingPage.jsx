@@ -442,7 +442,8 @@ export default function LandingPage() {
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
       if (atBottom) {
-        setActiveNav((prev) => (prev === 'pricing' ? prev : 'pricing'));
+        const lastNavId = NAV_SPY_IDS[NAV_SPY_IDS.length - 1];
+        setActiveNav((prev) => (prev === lastNavId ? prev : lastNavId));
         return;
       }
 

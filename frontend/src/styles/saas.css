@@ -154,7 +154,7 @@
 @media (max-width: 960px) {
   .saas-nav-inner {
     flex-wrap: wrap;
-    padding: 10px 16px 8px;
+    padding: 10px clamp(12px, 3vw, 20px) 8px;
     gap: 8px 10px;
   }
 
@@ -190,14 +190,14 @@
     width: 100%;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: 4px 6px;
     padding-top: 7px;
     border-top: 1px solid #f1f5f9;
   }
 
   .saas-nav-link {
-    font-size: 0.82rem;
-    padding: 4px 2px;
+    font-size: clamp(0.73rem, 3.15vw, 0.86rem);
+    padding: 4px 1px;
   }
 
   .saas-mobile-menu-btn,
