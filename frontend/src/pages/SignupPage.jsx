@@ -349,8 +349,8 @@ export default function SignupPage() {
                     onChange={(e) => updateField('seedStarterCatalog', e.target.checked)}
                   />
                   <span>
-                    Pre-populate my store with 6 starter retail staples (Rice, Cooking oil, Sugar,
-                    Milk, Wheat flour, Tea powder) to test voice commands right away.
+                    Pre-populate store with 6 starter retail staples (Rice, Oil, Sugar, Milk, Flour,
+                    Tea) for instant testing.
                   </span>
                 </label>
 
@@ -361,8 +361,7 @@ export default function SignupPage() {
                     onChange={(e) => updateField('acceptTerms', e.target.checked)}
                   />
                   <span>
-                    I accept the DukaanAI Terms and Conditions and understand transaction previews
-                    require my confirmation before saving.
+                    I accept DukaanAI Terms &amp; Conditions and confirm bills before saving records.
                   </span>
                 </label>
               </div>
