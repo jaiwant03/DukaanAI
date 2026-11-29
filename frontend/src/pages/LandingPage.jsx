@@ -1519,17 +1519,47 @@ export default function LandingPage() {
           {HOW_STEPS.map((st) => {
             const Icon = st.icon;
             return (
-              <div key={st.num} className="step-card">
-                <div className="step-num-badge">
-                  <AnimatedNumber value={Number(st.num)} duration={700} formatter={(n) => String(Math.round(n)).padStart(2, '0')} />
+              <article key={st.num} className="step-card">
+                <div className="step-card-header">
+                  <div className="step-card-identity">
+                    <div className="step-icon-glow">
+                      <Icon size={20} strokeWidth={2.1} />
+                    </div>
+                    <div className="step-phase-kicker">
+                      <span className="step-kicker-label">{st.kicker}</span>
+                      <span className="step-stage-label">{st.stage}</span>
+                    </div>
+                  </div>
+                  <div className="step-num-badge">
+                    <AnimatedNumber
+                      value={Number(st.num)}
+                      duration={700}
+                      formatter={(n) => String(Math.round(n)).padStart(2, '0')}
+                    />
+                  </div>
                 </div>
-                <div className="step-icon-glow">
-                  <Icon size={20} color="#0284c7" />
-                </div>
+
                 <h3 className="step-card-title">{st.title}</h3>
                 <p className="step-card-desc">{st.desc}</p>
-                <div className="step-meta">{st.pill}</div>
-              </div>
+
+                <div className="step-preview-pod">
+                  <div className="step-preview-top">
+                    <span className="step-preview-label">{st.previewLabel}</span>
+                    <span className="step-preview-badge">{st.previewBadge}</span>
+                  </div>
+                  <div className="step-preview-text">{st.previewText}</div>
+                </div>
+
+                <div className="step-meta">
+                  <span className="step-meta-left">
+                    <span className="step-meta-check" aria-hidden="true">
+                      <Check size={11} strokeWidth={3} color="#ffffff" />
+                    </span>
+                    <span>{st.pill}</span>
+                  </span>
+                  <ArrowRight size={14} className="step-meta-arrow" aria-hidden="true" />
+                </div>
+              </article>
             );
           })}
         </div>
