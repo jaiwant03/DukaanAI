@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -6,21 +6,22 @@ import {
   BarChart3,
   Bell,
   Box,
+  Calculator,
   Check,
   CheckCircle2,
   ChevronDown,
-  Clock,
+  Cpu,
+  Database,
+  ExternalLink,
   Globe,
-  IndianRupee,
   Layers,
-  Lightbulb,
   Mail,
   Mic,
   Package,
   ShieldCheck,
   ShoppingBag,
-  ShoppingCart,
   Sparkles,
+  Store,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -30,163 +31,313 @@ import { formatINR } from '../utils/formatters';
 import PublicNavbar from '../components/PublicNavbar';
 import AnimatedNumber from '../components/AnimatedNumber';
 import HeroPhoneShowcase from '../components/HeroPhoneShowcase';
+import LandingShoppingCartSvg from '../components/LandingShoppingCartSvg';
 
-const HERO_SIX_HIGHLIGHTS = [
-  { icon: Mic, label: 'Voice-Based Sales Recording' },
-  { icon: Box, label: 'Smart Inventory Management' },
-  { icon: BarChart3, label: 'Sales & Profit Analysis' },
-  { icon: ShoppingCart, label: 'Purchase & Stock Tracking' },
-  { icon: Lightbulb, label: 'Business Insights' },
-  { icon: Globe, label: 'Multilingual Support' },
+const TERMINAL_PROMPTS = [
+  {
+    id: 'restock',
+    question: 'Which products need immediate restocking?',
+    title: 'Low-Stock Warning · Threshold Reached',
+    badge: 'Action Needed',
+    response:
+      'Tea powder (250 g) has 5 packs remaining (minimum threshold: 6). Suggest restocking +10 packs before evening rush.',
+  },
+  {
+    id: 'sales',
+    question: "What are today's total sales and gross profit?",
+    title: "Today's Verified Ledger Summary",
+    badge: 'Live Store Data',
+    response:
+      'Recorded 5 packets of rice (₹300) and 3 litres cooking oil (₹450). Total revenue ₹750 against ₹600 purchase cost = ₹150 gross profit (20.0% margin).',
+  },
+  {
+    id: 'confirm',
+    question: 'How does voice confirmation protect my inventory?',
+    title: 'Confirm-Before-Save Safeguard',
+    badge: 'Zero Silent Edits',
+    response:
+      'Spoken bills generate a live preview first. Stock levels and movement logs only update after you tap Confirm or say "Yes, confirm".',
+  },
+  {
+    id: 'top',
+    question: 'Which item is performing best this week?',
+    title: 'Top Moving SKU Insight',
+    badge: 'Computed Metrics',
+    response:
+      'Rice packet leads unit velocity across confirmed bills with 45 packets left in healthy stock coverage.',
+  },
 ];
 
-const PROBLEMS = [
+const PIPELINE_NODES = [
   {
-    title: 'Manual sales recording',
-    desc: 'Writing every customer order in paper notebooks slows down your counter during busy hours.',
+    icon: Mic,
+    boxClass: 'box-blue',
+    step: '01',
+    title: 'Voice Input',
+    desc: 'Speak natural billing sentences at the counter',
+    status: 'Speech',
+    statusClass: 'status-live',
   },
   {
-    title: 'Difficulty tracking inventory',
-    desc: 'Knowing exact stock across packets, litres, and kilograms is nearly impossible without live updates.',
+    icon: Cpu,
+    boxClass: 'box-navy',
+    step: '02',
+    title: 'Command Parser',
+    desc: 'Matches product names, units & exact quantities',
+    status: 'Matched',
+    statusClass: 'status-synced',
   },
   {
-    title: 'Unclear daily profits',
-    desc: 'Knowing total cash in the drawer does not tell you actual gross profit after purchase costs.',
+    icon: Calculator,
+    boxClass: 'box-electric',
+    step: '03',
+    title: 'Profit Engine',
+    desc: 'Calculates selling total, COGS & realized margin',
+    status: 'Active',
+    statusClass: 'status-active',
+    highlight: true,
   },
   {
-    title: 'Time-consuming calculations',
-    desc: 'Summing dozens of bills and checking item margins manually every night wastes valuable family time.',
+    icon: CheckCircle2,
+    boxClass: 'box-purple',
+    step: '04',
+    title: 'Bill Confirm',
+    desc: 'Owner reviews transaction totals before saving',
+    status: 'Verified',
+    statusClass: 'status-verified',
   },
   {
-    title: 'Missed restocking requirements',
-    desc: 'Popular staples run out unexpectedly because low-stock alerts are caught too late.',
-  },
-  {
-    title: 'Complicated business software',
-    desc: 'Traditional billing tools require complex keyboard entry and training designed for large supermarkets.',
+    icon: Database,
+    boxClass: 'box-green',
+    step: '05',
+    title: 'MongoDB Sync',
+    desc: 'Commits sale, deducts stock & logs movement',
+    status: 'Saved',
+    statusClass: 'status-completed',
   },
 ];
 
-const SOLUTIONS = [
+const STAGGER_FEATURES = [
   {
+    num: 'FEATURE 01',
+    tag: 'Voice-First POS',
+    tagTone: 'blue',
     icon: Mic,
     title: 'Voice-Based Sales Recording',
-    desc: 'Speak everyday transactions naturally while serving customers at your counter.',
-    renderPreview: () => (
-      <>
-        Command: &ldquo;I sold <AnimatedNumber value={5} /> packets of rice and{' '}
-        <AnimatedNumber value={3} /> litres of cooking oil.&rdquo;
-      </>
-    ),
+    desc: 'Speak everyday shop bills naturally at your counter without halting to type SKUs into complicated POS keyboards.',
+    previewTitle: 'Spoken Counter Input',
+    previewBadge: 'LISTENING',
+    previewTone: 'blue',
+    previewLine: '"I sold 2 kg sugar and 4 milk packets today"',
+    previewMeta: '✓ Matched 2 products · Preview ready to confirm',
+    checks: [
+      'Recognizes English (India), Hindi, and Tamil browser speech',
+      'Extracts multi-item bills in a single natural sentence',
+      'Refuses silent guessing when quantities or names are ambiguous',
+    ],
   },
   {
-    icon: Package,
+    num: 'FEATURE 02',
+    tag: 'Zero Blind Stockouts',
+    tagTone: 'green',
+    icon: Box,
     title: 'Smart Inventory Management',
-    desc: 'Every confirmed sale automatically reduces stock and writes an audit movement entry.',
-    renderPreview: () => (
-      <>
-        Rice packet: <AnimatedNumber value={50} /> → <AnimatedNumber value={45} /> packets ·
-        Cooking oil: <AnimatedNumber value={30} /> → <AnimatedNumber value={27} /> litres
-      </>
-    ),
+    desc: 'Every confirmed bill automatically checks stock sufficiency and updates remaining packets, litres, or kilograms in real time.',
+    previewTitle: 'Starter Provision Stock',
+    previewBadge: 'LIVE SYNC',
+    previewTone: 'green',
+    previewLine: 'Rice packet: 45 packets · Cooking oil: 27 litres',
+    previewMeta: '✓ Stock safety validated before bill confirmation',
+    checks: [
+      'Prevents overselling when requested quantity exceeds stock',
+      'Supports packets, litres, kilograms, bottles & custom units',
+      'Isolated catalog scoped privately to your store account',
+    ],
   },
   {
+    num: 'FEATURE 03',
+    tag: 'True Margin Math',
+    tagTone: 'blue',
     icon: TrendingUp,
-    title: 'Sales and Profit Analysis',
-    desc: 'Instant backend calculation of revenue, purchase cost, and gross profit per transaction.',
-    renderPreview: () => (
-      <>
-        Revenue <AnimatedNumber value={750} formatter={(n) => formatINR(Math.round(n))} /> − Cost{' '}
-        <AnimatedNumber value={600} formatter={(n) => formatINR(Math.round(n))} /> = Gross Profit{' '}
-        <AnimatedNumber value={150} formatter={(n) => formatINR(Math.round(n))} />
-      </>
-    ),
+    title: 'Sales & Profit Analysis',
+    desc: 'Go beyond raw cash totals. Each product tracks both selling price and purchase cost to reveal true gross profit.',
+    previewTitle: 'Verified Bill Breakdown',
+    previewBadge: '20.0% MARGIN',
+    previewTone: 'green',
+    previewLine: 'Revenue ₹750 − Cost ₹600 = Gross Profit ₹150',
+    previewMeta: '✓ Calculated accurately on backend from product costs',
+    checks: [
+      'Instant revenue, COGS & gross profit per transaction',
+      'Daily, weekly, and itemized bill breakdowns',
+      'Consistent financial totals across Insights and Sales ledger',
+    ],
   },
   {
+    num: 'FEATURE 04',
+    tag: 'Complete Audit Trail',
+    tagTone: 'indigo',
     icon: Layers,
-    title: 'Purchase and Stock Tracking',
-    desc: 'Restock products in one click and maintain full movement history for every SKU.',
-    renderPreview: () => (
-      <>
-        RESTOCK +<AnimatedNumber value={10} /> packs · SALE −<AnimatedNumber value={5} /> packets ·
-        Audit logged
-      </>
-    ),
+    title: 'Purchase & Stock Tracking',
+    desc: 'Add new stock purchases or edit inventory counts anytime while keeping an immutable history of every movement.',
+    previewTitle: 'Stock Movement Log',
+    previewBadge: 'AUDITED',
+    previewTone: 'indigo',
+    previewLine: 'RESTOCK +10 Tea powder · SALE −5 Rice packet',
+    previewMeta: '✓ Before/after quantities logged on every change',
+    checks: [
+      'One-click restocking directly inside Inventory view',
+      'Tracks INITIAL seed, RESTOCK additions & SALE deductions',
+      'Searchable SKU list with editable prices & thresholds',
+    ],
   },
   {
+    num: 'FEATURE 05',
+    tag: 'Early Warnings',
+    tagTone: 'amber',
+    icon: Bell,
+    title: 'Low-Stock Smart Alerts',
+    desc: 'Set custom reorder thresholds per staple so slow-burning stock dips surface automatically before shelves empty.',
+    previewTitle: 'Threshold Alert Active',
+    previewBadge: 'RESTOCK SOON',
+    previewTone: 'amber',
+    previewLine: 'Tea powder (250 g): 5 packs remaining (threshold: 6)',
+    previewMeta: '✓ Surfaced automatically in chatbot & dashboard cards',
+    checks: [
+      'Per-product configurable minimum threshold counts',
+      'Visual amber warnings inside Inventory and Insights',
+      'Ask DukaanAI anytime which items are running low',
+    ],
+  },
+  {
+    num: 'FEATURE 06',
+    tag: 'Conversational Q&A',
+    tagTone: 'blue',
     icon: BarChart3,
-    title: 'Business Insights',
-    desc: 'Identify top-selling products and store trends computed strictly from recorded sales.',
-    renderPreview: () => 'Top product: Rice packet · Derived from confirmed bills',
-  },
-  {
-    icon: Globe,
-    title: 'Multilingual Interaction',
-    desc: 'Primary English voice recognition plus selectable Hindi and Tamil browser speech modes.',
-    renderPreview: () => 'Languages: English (India) · हिन्दी · தமிழ்',
-  },
-];
-
-const HOW_IT_WORKS = [
-  {
-    step: '1',
-    title: 'Sign up and set up your shop.',
-    desc: 'Create your shop account in seconds with optional starter staples ready to test immediately.',
-  },
-  {
-    step: '2',
-    title: 'Speak naturally to DukaanAI.',
-    desc: 'Tap the microphone or type a command like "I sold 5 packets of rice and 3 litres of cooking oil."',
-  },
-  {
-    step: '3',
-    title: 'Review and confirm the interpreted transaction.',
-    desc: 'Verify product quantities, live selling prices, revenue, cost, and gross profit before saving.',
-  },
-  {
-    step: '4',
-    title: 'DukaanAI updates your business records and provides insights.',
-    desc: 'Your sale is recorded cleanly, stock levels adjust automatically, and DukaanAI speaks back your confirmation.',
+    title: 'Grounded Business Insights',
+    desc: 'Ask natural questions about today’s top seller, revenue, profit, or low stock—computed directly from your store database.',
+    previewTitle: 'DukaanAI Store Q&A',
+    previewBadge: 'DB GROUNDED',
+    previewTone: 'blue',
+    previewLine: 'Q: "How much profit did I make today?" → AI: ₹150',
+    previewMeta: '✓ Persistent chat history saved across sessions',
+    checks: [
+      'Multiple conversation threads with saved message history',
+      'Zero external paid AI keys needed for core store commands',
+      'Spoken confirmation readout option for hands-free counters',
+    ],
   },
 ];
 
-const BENEFITS = [
+const HOW_STEPS = [
   {
-    icon: Clock,
-    title: 'Less manual work',
-    desc: 'Skip tedious ledger writing and end-of-day tallying.',
+    num: '01',
+    icon: Store,
+    title: 'Create Your Shop Account',
+    desc: 'Register your store name in seconds and optionally pre-load 6 starter Indian staples to test immediately.',
+    pill: '✓ Instant isolated store setup',
   },
   {
+    num: '02',
     icon: Mic,
-    title: 'Faster sales recording',
-    desc: 'Log multi-item customer purchases in a single spoken sentence.',
+    title: 'Speak or Type Any Sale',
+    desc: 'Tap the microphone or type a simple line such as "I sold 5 packets of rice today" in natural language.',
+    pill: '✓ Multi-language voice ready',
   },
   {
+    num: '03',
+    icon: Calculator,
+    title: 'Review Preview & Profit',
+    desc: 'DukaanAI matches products, validates available stock, and previews exact revenue, cost, and gross profit.',
+    pill: '✓ Zero guesswork math',
+  },
+  {
+    num: '04',
+    icon: CheckCircle2,
+    title: 'Confirm Before Saving',
+    desc: 'Tap Confirm or say "Yes, confirm" to commit the sale—nothing modifies your database until you approve.',
+    pill: '✓ Merchant-approved accuracy',
+  },
+  {
+    num: '05',
     icon: Package,
-    title: 'Better inventory control',
-    desc: 'Know exact remaining quantities across every product unit.',
+    title: 'Auto-Update Inventory',
+    desc: 'Sold quantities deduct smoothly from inventory, movement entries are logged, and low-stock thresholds alert.',
+    pill: '✓ Live movement audit trail',
   },
   {
-    icon: IndianRupee,
-    title: 'Clearer profit visibility',
-    desc: 'Track real gross profit alongside daily sales revenue.',
+    num: '06',
+    icon: BarChart3,
+    title: 'Track Insights Anytime',
+    desc: 'Inspect daily sales history, restock suppliers quickly, or ask DukaanAI questions about your business profit.',
+    pill: '✓ Real-time gross margin view',
+  },
+];
+
+const PLAN_CARDS = [
+  {
+    badge: '',
+    name: 'Kirana Starter',
+    desc: 'Ideal for neighborhood provision shops getting started with voice billing and starter inventory tracking.',
+    price: '0',
+    unit: '/ free forever',
+    sub: 'Instant browser signup • Zero credit card',
+    cta: 'Start Free Shop',
+    to: '/signup',
+    popular: false,
+    features: [
+      '6 pre-seeded starter grocery staples optional',
+      'Voice & text multi-item sales billing',
+      'Confirm-before-save preview safeguard',
+      'Daily sales history & gross profit tracking',
+      'Encrypted password login & store isolation',
+    ],
   },
   {
-    icon: Sparkles,
-    title: 'Easy voice-based interaction',
-    desc: 'Designed like a familiar chat assistant with text fallback anytime.',
+    badge: 'Most Popular',
+    name: 'Full Voice Retail Suite',
+    desc: 'Every built-in DukaanAI capability unlocked out of the box for busy Indian retail counters.',
+    price: '0',
+    unit: '/ included free',
+    sub: 'Built-in NLP parser • Unlimited local bills',
+    cta: 'Create Account Free',
+    to: '/signup',
+    popular: true,
+    features: [
+      'Everything in Kirana Starter',
+      'Conversational Q&A grounded in live DB data',
+      'Custom low-stock threshold alerts & restocking',
+      'Full stock movement history ledger (INITIAL/SALE/RESTOCK)',
+      'English (IN), Hindi & Tamil browser voice modes',
+      'Persistent sidebar conversation threads',
+      'Spoken confirmation audio feedback toggle',
+    ],
   },
   {
-    icon: ShoppingBag,
-    title: 'More time to focus on customers',
-    desc: 'Keep queues moving smoothly at your retail counter.',
+    badge: 'Open Stack',
+    name: 'Self-Hosted Docker / Cloud',
+    desc: 'Deploy your own private MongoDB, Express, and React instance cleanly via Docker Compose or cloud hosting.',
+    price: '100',
+    prefix: '',
+    suffix: '% Yours',
+    unit: 'data ownership',
+    sub: 'MERN + Docker Compose ready • Full control',
+    cta: 'Try Demo Workspace',
+    to: '/login',
+    popular: false,
+    features: [
+      'Private isolated MongoDB collections per store',
+      'Optional Groq AI enrichment support if desired',
+      'Salted scrypt password hashing + session tokens',
+      'Exportable / extensible REST API architecture',
+      'Works cleanly without mandatory external AI fees',
+    ],
   },
 ];
 
 const FAQS = [
   {
     q: 'What is DukaanAI?',
-    a: 'DukaanAI is a voice-first smart retail business assistant that helps small shop owners record sales, track inventory, and view daily gross profit through simple natural conversation.',
+    a: 'DukaanAI is an intelligent voice-first retail assistant that lets shopkeepers record customer sales, inspect inventory, restock items, and monitor gross profits using simple spoken or typed commands.',
   },
   {
     q: 'Who can use DukaanAI?',
@@ -205,12 +356,12 @@ const FAQS = [
     a: 'Yes. Each product tracks both selling price and purchase cost, so DukaanAI calculates line-item and daily gross profit accurately from every confirmed transaction.',
   },
   {
-    q: 'Do I need any extra paid AI setup to use DukaanAI?',
-    a: 'No. DukaanAI works out of the box with built-in retail command understanding and zero mandatory third-party AI fees or external keys.',
+    q: 'Does DukaanAI require an external paid AI API key?',
+    a: 'No. Core voice-to-sale parsing, inventory validation, business Q&A, and profit calculations work out of the box with zero mandatory external API keys.',
   },
   {
     q: 'Is my business data stored securely?',
-    a: 'Yes. Accounts use encrypted password protection and private store-level isolation so only your signed-in account can access your shop inventory, sales history, and assistant conversations.',
+    a: 'Yes. Accounts use salted scrypt password hashing, token-based sessions, and strict store-level isolation so only your signed-in account accesses your shop records.',
   },
 ];
 
@@ -221,15 +372,15 @@ const INFO_MODALS = {
   },
   contact: {
     title: 'Contact & Support',
-    body: 'Have questions about setting up your shop or onboarding your store catalog? Sign up to explore your personal assistant workspace or reach out to the DukaanAI product team.',
+    body: 'Have questions about setting up your shop or onboarding your store catalog? Sign up to explore your personal assistant workspace right away.',
   },
   privacy: {
     title: 'Privacy Policy Summary',
-    body: 'Your store catalog, sales records, and assistant conversations remain private to your authenticated shop account. Passwords are encrypted securely and never stored in plain text.',
+    body: 'Your store catalog, sales records, and assistant conversations remain private to your authenticated shop account. Passwords are hashed securely and never stored in plain text.',
   },
   terms: {
     title: 'Terms of Service Summary',
-    body: 'DukaanAI assists retail merchants with daily sales, stock, and profit tracking. Store owners review and confirm each transaction preview before final record updates.',
+    body: 'DukaanAI assists retail merchants with daily sales, stock, and profit tracking. Store owners review and confirm each transaction preview before final database updates.',
   },
 };
 
@@ -238,15 +389,17 @@ export default function LandingPage() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { overview } = useStore();
+
   const [activeNav, setActiveNav] = useState('home');
-  const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [previewStep, setPreviewStep] = useState(2);
   const [heroEmail, setHeroEmail] = useState('');
+  const [activePromptIdx, setActivePromptIdx] = useState(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [infoModalKey, setInfoModalKey] = useState(null);
+  const featureRowsRef = useRef([]);
 
   useEffect(() => {
     const targetId = location.state?.scrollTo;
-    if (!targetId) return;
+    if (!targetId) return undefined;
     setActiveNav(targetId);
     const timer = setTimeout(() => {
       const el = document.getElementById(targetId);
@@ -256,6 +409,31 @@ export default function LandingPage() {
     }, 60);
     return () => clearTimeout(timer);
   }, [location.state]);
+
+  // Trigger stagger reveal animation cleanly when scrolling over Feature rows
+  useEffect(() => {
+    const els = featureRowsRef.current.filter(Boolean);
+    if (!els.length) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('jump-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('jump-visible');
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleHeroEmailSubmit = (e) => {
     e.preventDefault();
@@ -276,27 +454,33 @@ export default function LandingPage() {
     }
   };
 
-  // Use real authenticated store data when signed in; otherwise clearly labeled sample demo store preview
   const isLiveUserOverview = Boolean(isAuthenticated && overview);
   const heroSalesValue = isLiveUserOverview ? overview.today?.revenue || 0 : 750;
   const heroProductsValue = isLiveUserOverview
     ? overview.inventorySummary?.totalProducts ?? 0
     : 6;
   const heroProfitValue = isLiveUserOverview ? overview.today?.grossProfit || 0 : 150;
+  const heroMarginValue =
+    heroSalesValue > 0 ? Number(((heroProfitValue / heroSalesValue) * 100).toFixed(1)) : 20.0;
+
+  const activePrompt = TERMINAL_PROMPTS[activePromptIdx] || TERMINAL_PROMPTS[0];
 
   return (
     <div className="landing-page">
-      {/* 1. Clean White Sticky Navbar */}
+      {/* Sticky Top Navbar */}
       <PublicNavbar activeNav={activeNav} onSectionSelect={scrollToSection} isLanding />
 
-      {/* 2. Hero Section */}
-      <section id="home" className="hero-section">
-        <div className="hero-grid">
-          {/* Left Column */}
-          <div>
+      {/* Section 1: Home Hero Section */}
+      <section id="home" className="home-hero-section">
+        <div className="hero-blueprint-grid" aria-hidden="true" />
+        <div className="hero-ambient-glow-center" aria-hidden="true" />
+        <div className="hero-ambient-glow-right" aria-hidden="true" />
+
+        <div className="ref-container home-hero-grid">
+          <div className="home-hero-left">
             <span className="hero-kicker-pill">
               <Sparkles size={14} color="#2563eb" />
-              AI-Powered Business Assistant
+              AI-Powered Retail Assistant
             </span>
 
             <h1 className="hero-title">
@@ -359,20 +543,21 @@ export default function LandingPage() {
                 placeholder="Enter your email"
                 aria-label="Enter your email to get started"
               />
-              <button type="submit" className="btn btn-primary btn-pill">
+              <button type="submit" className="btn btn-primary btn-pill ref-indigo-btn">
                 {isAuthenticated ? 'Open Chatbot' : 'Get Started'}
                 <ArrowRight size={16} />
               </button>
             </form>
 
             <div className="hero-form-note">
-              <span>✓ Free shop setup</span>
-              <span>✓ Confirm every bill before saving</span>
+              <span className="hero-trust-chip">
+                <Check size={13} color="#2563eb" strokeWidth={3} />
+                Free shop setup, confirm every bill before saving
+              </span>
             </div>
           </div>
 
-          {/* Right Column: Tilted Interactive Phone UI with Floating Overview Cards */}
-          <div className="hero-showcase">
+          <div className="home-hero-right">
             <HeroPhoneShowcase
               salesValue={heroSalesValue}
               productsValue={heroProductsValue}
@@ -380,656 +565,1121 @@ export default function LandingPage() {
             />
           </div>
         </div>
+      </section>
 
-        {/* 6 Feature Highlights Strip at Bottom of Hero */}
-        <div className="hero-feature-strip" aria-label="Six core capabilities">
-          {HERO_SIX_HIGHLIGHTS.map((item) => {
-            const Icon = item.icon;
-            return (
+      {/* Section 2: Product Overview Hero Band (prod-hero-section) */}
+      <section id="product" className="prod-hero-section">
+        <div className="ref-container prod-hero-grid">
+          <div className="prod-hero-left">
+            <span className="prod-kicker-badge">
+              <Sparkles size={13} />
+              THE VOICE ENGINE FOR MODERN RETAIL
+            </span>
+            <h2 className="prod-hero-title">
+              YOUR SHOP OPERATIONS.
+              <br />
+              ON VOICE.
+              <br />
+              <span className="prod-title-purple">POWERED BY AI.</span>
+            </h2>
+            <p className="prod-hero-desc">
+              From instant voice-based sales recording to live stock deductions and daily profit
+              analytics, DukaanAI transforms everyday shop counter work into effortless, accurate
+              workflows.
+            </p>
+
+            <div className="prod-check-list">
+              <div className="prod-check-row">
+                <span className="prod-check-circle">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                <span>Record sales naturally before queues build up.</span>
+              </div>
+              <div className="prod-check-row">
+                <span className="prod-check-circle">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                <span>Spot low-stock staples before shelves run dry.</span>
+              </div>
+              <div className="prod-check-row">
+                <span className="prod-check-circle">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                <span>Track real gross profits without spreadsheet math.</span>
+              </div>
+            </div>
+
+            <div className="prod-cta-row">
               <button
-                key={item.label}
                 type="button"
-                className="hero-strip-item"
+                className="btn btn-primary btn-pill ref-indigo-btn"
                 onClick={() => scrollToSection('features')}
               >
-                <span className="hero-strip-icon">
-                  <Icon size={22} strokeWidth={2} />
-                </span>
-                <span>{item.label}</span>
+                Explore Voice Capabilities
+                <ArrowRight size={16} />
               </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Section 3: Problem Statement */}
-      <section className="landing-section">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">The Everyday Challenge</span>
-            <h2 className="section-heading">Running a Shop Shouldn&apos;t Be Complicated.</h2>
-            <p className="section-lead">
-              Small retail shop owners spend hours juggling customer counters, paper registers, and
-              manual stock checks instead of focusing on growth.
-            </p>
-          </div>
-
-          <div className="saas-grid-3">
-            {PROBLEMS.map((item) => (
-              <div key={item.title} className="saas-card">
-                <div className="saas-icon-box danger">
-                  <AlertTriangle size={20} />
-                </div>
-                <h3 style={{ fontSize: '1.06rem', fontWeight: 700, marginBottom: 8 }}>
-                  {item.title}
-                </h3>
-                <p style={{ fontSize: '0.93rem', color: '#475569', lineHeight: 1.55 }}>
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 4: Our Solution */}
-      <section className="landing-section landing-section-alt">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">Our Solution</span>
-            <h2 className="section-heading">Meet Your Smart Retail Assistant.</h2>
-            <p className="section-lead">
-              DukaanAI turns natural spoken commands into accurate billing records, live inventory
-              deductions, and actionable profit summaries.
-            </p>
-          </div>
-
-          <div className="saas-grid-3">
-            {SOLUTIONS.map((sol) => {
-              const Icon = sol.icon;
-              return (
-                <div key={sol.title} className="saas-card">
-                  <div className="saas-icon-box">
-                    <Icon size={20} />
-                  </div>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 8 }}>
-                    {sol.title}
-                  </h3>
-                  <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.55 }}>
-                    {sol.desc}
-                  </p>
-                  <div className="mini-ui-preview" style={{ color: '#0f172a', fontWeight: 600 }}>
-                    {sol.renderPreview()}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 5: Product Features */}
-      <section id="features" className="landing-section">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">Product Features</span>
-            <h2 className="section-heading">Everything Your Counter Needs in One Assistant</h2>
-            <p className="section-lead">
-              Each preview below illustrates real workflows connected to your live store records
-              once you sign in to your workspace.
-            </p>
-          </div>
-
-          <div className="saas-grid-3">
-            <div className="saas-card">
-              <span className="badge badge-blue" style={{ marginBottom: 10 }}>
-                Feature 1 · Voice Assistant
-              </span>
-              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 6 }}>
-                Voice Assistant
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: '#475569' }}>
-                Record sales naturally by speaking.
-              </p>
-              <div className="mini-ui-preview">
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    color: '#2563eb',
-                    fontWeight: 700,
-                  }}
-                >
-                  <Mic size={15} />
-                  <span>Listening (en-IN)</span>
-                </div>
-                <div style={{ marginTop: 8, color: '#0f172a', fontWeight: 600 }}>
-                  &ldquo;<AnimatedNumber value={2} duration={800} /> kg sugar and{' '}
-                  <AnimatedNumber value={4} duration={850} /> milk packets&rdquo;
-                </div>
-              </div>
+              <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-secondary btn-pill">
+                Launch Workspace
+                <ExternalLink size={15} />
+              </Link>
             </div>
 
-            <div className="saas-card">
-              <span className="badge badge-blue" style={{ marginBottom: 10 }}>
-                Feature 2 · Inventory Intelligence
-              </span>
-              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 6 }}>
-                Inventory Intelligence
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: '#475569' }}>
-                Know your available stock and identify products that need restocking.
-              </p>
-              <div className="mini-ui-preview">
-                <div className="mini-ui-row">
-                  <span>Rice packet</span>
-                  <strong className="badge badge-success">
-                    <AnimatedNumber value={45} duration={1100} /> packets
-                  </strong>
-                </div>
-                <div className="mini-ui-row">
-                  <span>Cooking oil (1L)</span>
-                  <strong className="badge badge-success">
-                    <AnimatedNumber value={27} duration={1100} /> litres
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="saas-card">
-              <span className="badge badge-blue" style={{ marginBottom: 10 }}>
-                Feature 3 · Sales Tracking
-              </span>
-              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 6 }}>
-                Sales Tracking
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: '#475569' }}>
-                Monitor daily, weekly and monthly sales.
-              </p>
-              <div className="mini-ui-preview">
-                <div className="mini-ui-row">
-                  <span>TXN-20261129-A1</span>
-                  <strong className="tabular-nums">
-                    <AnimatedNumber value={750} formatter={(n) => formatINR(Math.round(n))} />
-                  </strong>
-                </div>
-                <div className="mini-ui-row">
-                  <span>TXN-20261129-B4</span>
-                  <strong className="tabular-nums">
-                    <AnimatedNumber value={320} formatter={(n) => formatINR(Math.round(n))} />
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="saas-card">
-              <span className="badge badge-blue" style={{ marginBottom: 10 }}>
-                Feature 4 · Profit Insights
-              </span>
-              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 6 }}>
-                Profit Insights
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: '#475569' }}>
-                Understand your revenue, costs and gross profit.
-              </p>
-              <div className="mini-ui-preview">
-                <div className="mini-ui-row">
-                  <span>Revenue</span>
-                  <strong className="tabular-nums">
-                    <AnimatedNumber value={750} formatter={(n) => formatINR(Math.round(n))} />
-                  </strong>
-                </div>
-                <div className="mini-ui-row">
-                  <span>Purchase Cost</span>
-                  <strong className="tabular-nums">
-                    <AnimatedNumber value={600} formatter={(n) => formatINR(Math.round(n))} />
-                  </strong>
-                </div>
-                <div className="mini-ui-row">
-                  <span style={{ color: '#059669', fontWeight: 700 }}>Gross Profit</span>
-                  <strong className="tabular-nums" style={{ color: '#059669' }}>
-                    <AnimatedNumber value={150} formatter={(n) => formatINR(Math.round(n))} />
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="saas-card">
-              <span className="badge badge-warning" style={{ marginBottom: 10 }}>
-                Feature 5 · Smart Alerts
-              </span>
-              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 6 }}>
-                Smart Alerts
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: '#475569' }}>
-                Get notified about low-stock products.
-              </p>
-              <div className="mini-ui-preview">
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    color: '#b45309',
-                    fontWeight: 700,
-                  }}
-                >
-                  <Bell size={15} />
-                  <span>Threshold Reached</span>
-                </div>
-                <div style={{ marginTop: 6, color: '#334155' }}>
-                  Tea powder (250 g): <AnimatedNumber value={5} duration={850} /> packs remaining
-                  (threshold: <AnimatedNumber value={6} duration={900} />)
-                </div>
-              </div>
-            </div>
-
-            <div className="saas-card">
-              <span className="badge badge-blue" style={{ marginBottom: 10 }}>
-                Feature 6 · Business Analytics
-              </span>
-              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 6 }}>
-                Business Analytics
-              </h3>
-              <p style={{ fontSize: '0.92rem', color: '#475569' }}>
-                Understand your shop&apos;s performance through meaningful insights.
-              </p>
-              <div className="mini-ui-preview">
-                <div className="mini-ui-row">
-                  <span>Top Seller</span>
-                  <strong>Rice packet</strong>
-                </div>
-                <div className="mini-ui-row">
-                  <span>Realized Margin</span>
-                  <strong style={{ color: '#059669' }}>
-                    <AnimatedNumber value={20} decimals={1} suffix="%" />
-                  </strong>
-                </div>
-              </div>
+            <div className="prod-trust-line">
+              <span className="live-pulse-dot" />
+              One intelligent assistant. Four essential retail operations. Continuous store clarity.
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Section 6: How It Works */}
-      <section id="how-it-works" className="landing-section landing-section-alt">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">How It Works</span>
-            <h2 className="section-heading">From Spoken Words to Updated Books in 4 Steps</h2>
-            <p className="section-lead">
-              A structured confirmation loop ensures accuracy before any inventory or ledger record
-              changes.
-            </p>
-          </div>
+          <div className="prod-hero-visual">
+            <div className="collage-floating-bags">
+              <LandingShoppingCartSvg className="collage-bags-svg" />
+            </div>
 
-          <div className="timeline-grid">
-            {HOW_IT_WORKS.map((item) => (
-              <div key={item.step} className="timeline-step">
-                <div className="timeline-num">
-                  <AnimatedNumber value={Number(item.step)} duration={700} />
+            <div className="collage-shape-arch">
+              <img
+                src="/images/shop-owner.jpg"
+                alt="Indian retail store owner using DukaanAI at shop counter"
+                className="collage-img-arch"
+              />
+              <div className="collage-arch-overlay" />
+            </div>
+
+            <div className="collage-ai-chip chip-top-right">
+              <span className="live-pulse-dot indigo" />
+              <span>Voice Command: Verified</span>
+            </div>
+
+            <div className="collage-ai-chip chip-bottom-left-pill">
+              <span className="live-pulse-dot green" />
+              <span>Stock Ledger: Active 24/7</span>
+            </div>
+
+            <div className="collage-package-card">
+              <span className="collage-pkg-icon">
+                <ShoppingBag size={16} color="#2563eb" />
+              </span>
+              <div>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0f172a' }}>
+                  Bill #DK-1024
                 </div>
-                <h3 style={{ fontSize: '1.02rem', fontWeight: 700, marginBottom: 8 }}>
-                  {item.title}
-                </h3>
-                <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.55 }}>
-                  {item.desc}
-                </p>
+                <div style={{ fontSize: '0.68rem', color: '#64748b' }}>
+                  <AnimatedNumber value={300} formatter={(n) => formatINR(Math.round(n))} /> · Rice
+                  Verified
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <span className="collage-ready-pill">Saved</span>
+            </div>
 
-      {/* Section 7: Interactive Chatbot Preview (Read-Only Demo) */}
-      <section id="chatbot-preview" className="landing-section">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">Chatbot Preview</span>
-            <h2 className="section-heading">See DukaanAI in Action Before Signing Up</h2>
-            <p className="section-lead">
-              Interactive sample conversation below demonstrates our confirm-before-save workflow
-              without modifying your live store database.
-            </p>
-          </div>
-
-          <div className="landing-chat-shell">
-            <div className="landing-chat-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="saas-brand-mark" style={{ width: 30, height: 30 }}>
-                  <Mic size={15} />
-                </span>
+            <div className="collage-mobile-card">
+              <div className="collage-tele-head">
+                <span className="live-pulse-dot green" />
+                <span>LIVE STORE METRICS</span>
+              </div>
+              <div className="collage-tele-row">
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                    DukaanAI Assistant Preview
+                  <div className="collage-tele-lbl">SALES</div>
+                  <div className="collage-tele-lbl">TODAY</div>
+                </div>
+                <div className="collage-tele-val sky">
+                  <AnimatedNumber
+                    value={heroSalesValue}
+                    formatter={(n) => formatINR(Math.round(n))}
+                  />
+                </div>
+              </div>
+              <div className="collage-tele-row">
+                <div>
+                  <div className="collage-tele-lbl">GROSS</div>
+                  <div className="collage-tele-lbl">PROFIT</div>
+                </div>
+                <div className="collage-tele-val emerald">
+                  <AnimatedNumber
+                    value={heroProfitValue}
+                    formatter={(n) => formatINR(Math.round(n))}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Story Row 1 — Confirm-Before-Save Billing Gate */}
+      <section className="prod-feature-story">
+        <div className="prod-feature-container">
+          <div className="prod-story-text">
+            <span className="prod-story-kicker">PROTECT EVERY SALE</span>
+            <h2 className="prod-story-title">
+              STOP LOSING HOURS TO PAPER REGISTERS AND BILLING ERRORS.
+            </h2>
+            <p className="prod-story-desc">
+              Handwritten registers slow down busy evening counters and leave margin errors hidden.
+              DukaanAI understands natural speech, verifies exact stock availability, and shows a
+              clean bill preview for one-tap approval before writing any record.
+            </p>
+            <div className="prod-story-checks">
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Multi-item parsing across rice, oil, sugar, milk &amp; staples</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Quantity &amp; stock sufficiency checks before confirmation</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Zero silent changes while previewing a transaction</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Voice reply readout plus one-click Confirm or Cancel</span>
+              </div>
+            </div>
+            <Link to={isAuthenticated ? '/app' : '/signup'} className="btn-dark-pill">
+              Try Voice Sales Recording
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="prod-story-media">
+            <div className="collage-floating-bags story-cart-tl">
+              <LandingShoppingCartSvg className="collage-bags-svg" />
+            </div>
+
+            <div className="organic-media-frame">
+              <img
+                src="/images/retail-billing.jpg"
+                alt="Retail shop counter digital billing experience"
+                className="organic-img"
+              />
+            </div>
+
+            <div className="collage-ai-chip chip-top-right">
+              <span className="live-pulse-dot indigo" />
+              <span>Voice Bill Preview: Ready</span>
+            </div>
+
+            <div className="collage-ai-chip chip-bottom-left-pill">
+              <span className="live-pulse-dot green" />
+              <span>Counter POS: Fast &amp; Clear</span>
+            </div>
+
+            <div className="story-dark-radar">
+              <div className="radar-head">
+                <span>Bill Preview Gate</span>
+                <span className="radar-pill green">VERIFIED</span>
+              </div>
+              <div className="radar-big-num">
+                <AnimatedNumber value={300} formatter={(n) => formatINR(Math.round(n))} />
+                <span> / bill</span>
+              </div>
+              <div className="radar-sub">5 × Rice packet @ ₹60 · Cost ₹225</div>
+              <div className="radar-footer">
+                <span>Profit: +₹75</span>
+                <span className="radar-action-tag">CONFIRM TO SAVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: Story Row 2 (Reversed) — Inventory & Low-Stock Thresholds */}
+      <section className="prod-feature-story reverse">
+        <div className="prod-feature-container">
+          <div className="prod-story-text">
+            <span className="prod-story-kicker">NEVER MISS A RESTOCK MOMENT</span>
+            <h2 className="prod-story-title">YOUR NEXT STOCKOUT SHOULDN&apos;T BE A SURPRISE.</h2>
+            <p className="prod-story-desc">
+              DukaanAI deducts stock automatically every time a sale is confirmed, tracks minimum
+              thresholds across every staple SKU, and warns you the moment inventory runs low.
+            </p>
+            <div className="prod-story-checks">
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Real-time stock deductions across packets, litres &amp; kg</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Per-product low-stock alert threshold settings</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>One-click supplier restocking right inside Inventory view</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Rejects overselling when customer order exceeds stock</span>
+              </div>
+            </div>
+            <Link to={isAuthenticated ? '/app/inventory' : '/signup'} className="btn-dark-pill">
+              Explore Smart Inventory
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="prod-story-media">
+            <div className="collage-floating-bags story-cart-tr">
+              <LandingShoppingCartSvg className="collage-bags-svg" />
+            </div>
+
+            <div className="organic-media-frame reversed">
+              <img
+                src="/images/retail-shelves.jpg"
+                alt="Organized grocery retail store inventory shelves"
+                className="organic-img"
+              />
+            </div>
+
+            <div className="collage-ai-chip chip-top-right">
+              <span className="live-pulse-dot green" />
+              <span>Multi-Unit Stock Sync</span>
+            </div>
+
+            <div className="story-dark-radar left-anchor">
+              <div className="radar-head">
+                <span>Low-Stock Radar</span>
+                <span className="radar-pill amber">THRESHOLD 6</span>
+              </div>
+              <div className="radar-sku-title">Tea powder (250 g)</div>
+              <div className="radar-metrics-row">
+                <div>
+                  <div className="radar-m-lbl">STOCK</div>
+                  <div className="radar-m-val amber">
+                    <AnimatedNumber value={5} /> packs
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Interactive sample walkthrough
+                </div>
+                <div>
+                  <div className="radar-m-lbl">COST</div>
+                  <div className="radar-m-val">
+                    <AnimatedNumber value={68} formatter={(n) => formatINR(Math.round(n))} />
+                  </div>
+                </div>
+                <div>
+                  <div className="radar-m-lbl">PRICE</div>
+                  <div className="radar-m-val sky">
+                    <AnimatedNumber value={85} formatter={(n) => formatINR(Math.round(n))} />
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="radar-footer">
+                <span>Suggest +10 packs restock</span>
+                <span className="radar-pill green">READY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Story Row 3 — Purchase & Stock Movement Audit */}
+      <section className="prod-feature-story">
+        <div className="prod-feature-container">
+          <div className="prod-story-text">
+            <span className="prod-story-kicker">AUDIT EVERY STOCK CHANGE</span>
+            <h2 className="prod-story-title">
+              ALWAYS KNOW WHERE EVERY PACKET AND LITRE WENT.
+            </h2>
+            <p className="prod-story-desc">
+              Whenever new inventory arrives or customer bills confirm, DukaanAI writes a clear
+              timestamped movement record with before-and-after quantities so nothing goes
+              unaccounted for.
+            </p>
+            <div className="prod-story-checks">
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Automatic INITIAL, RESTOCK, and SALE movement audit trail</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Previous stock, delta change &amp; updated total on every event</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Editable product prices and restock amounts anytime</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Clean audit visibility right beside your catalog table</span>
+              </div>
+            </div>
+            <Link to={isAuthenticated ? '/app/sales' : '/signup'} className="btn-dark-pill">
+              Explore Sales &amp; Stock Audit
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="prod-story-media">
+            <div className="collage-floating-bags story-cart-tl">
+              <LandingShoppingCartSvg className="collage-bags-svg" />
+            </div>
+
+            <div className="organic-media-frame">
+              <img
+                src="/images/retail-restock.jpg"
+                alt="Stocked retail aisle ready for purchase and sale tracking"
+                className="organic-img"
+              />
+            </div>
+
+            <div className="collage-ai-chip chip-top-right">
+              <span className="live-pulse-dot indigo" />
+              <span>Audit Ledger: Synchronized</span>
+            </div>
+
+            <div className="story-dark-radar">
+              <div className="radar-head">
+                <span>Movement Feed</span>
+                <span className="radar-pill green">SYNCED</span>
+              </div>
+              <div className="movement-log-line">
+                <span className="movement-badge plus">RESTOCK</span>
+                <span>Tea powder: 5 → 15 packs (+<AnimatedNumber value={10} />)</span>
+              </div>
+              <div className="movement-log-line">
+                <span className="movement-badge minus">SALE</span>
+                <span>Rice packet: 50 → 45 packs (−<AnimatedNumber value={5} />)</span>
+              </div>
+              <div className="radar-footer">
+                <span>MongoDB Journal Verified</span>
+                <span className="radar-pill green">LOGGED</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 6: Interactive AI Business Assistant Showcase */}
+      <section className="prod-feature-story reverse">
+        <div className="prod-feature-container">
+          <div className="prod-story-text">
+            <span className="prod-story-kicker">YOUR SHOP. ONE INTELLIGENT ASSISTANT.</span>
+            <h2 className="prod-story-title">
+              STOP SWITCHING NOTEBOOKS TO UNDERSTAND YOUR BUSINESS.
+            </h2>
+            <p className="prod-story-desc">
+              Ask direct questions about your store in plain English. DukaanAI reads your actual
+              MongoDB sales and inventory collections to return trustworthy daily answers.
+            </p>
+
+            <div className="terminal-prompt-label">
+              <Sparkles size={14} color="#4f46e5" />
+              <span>Click a sample question to preview DukaanAI&apos;s grounded reply:</span>
+            </div>
+
+            <div className="terminal-prompts-grid">
+              {TERMINAL_PROMPTS.map((item, idx) => (
                 <button
+                  key={item.id}
                   type="button"
-                  className={`btn btn-sm ${previewStep === 1 ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={() => setPreviewStep(1)}
+                  className={`terminal-prompt-btn ${activePromptIdx === idx ? 'active' : ''}`}
+                  onClick={() => setActivePromptIdx(idx)}
                 >
-                  1. Preview Step
+                  <span className="prompt-num-chip">{idx + 1}</span>
+                  <span>{item.question}</span>
                 </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${previewStep === 2 ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={() => setPreviewStep(2)}
-                >
-                  2. Confirmed Step
-                </button>
+              ))}
+            </div>
+
+            <Link to={isAuthenticated ? '/app' : '/signup'} className="btn-dark-pill">
+              Open Live DukaanAI Assistant
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="prod-story-media">
+            <div className="copilot-terminal-card">
+              <div className="terminal-topbar">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span className="terminal-app-icon">
+                    <Sparkles size={15} />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#ffffff' }}>
+                      DukaanAI Business Assistant
+                    </div>
+                    <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+                      Real-Time Store Operations Data
+                    </div>
+                  </div>
+                </div>
+                <span className="terminal-ready-tag">● Ready</span>
+              </div>
+
+              <div className="terminal-body">
+                <div className="terminal-user-msg">{activePrompt.question}</div>
+
+                <div className="terminal-ai-box">
+                  <div className="terminal-ai-head">
+                    <span>● {activePrompt.title}</span>
+                    <span className="terminal-ai-pill">{activePrompt.badge}</span>
+                  </div>
+                  <p className="terminal-ai-text">{activePrompt.response}</p>
+                </div>
+              </div>
+
+              <div className="terminal-input-mock">
+                <span>Ask any question about sales, stock, or daily profit...</span>
+                <span className="terminal-send-dot">
+                  <ArrowRight size={14} />
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 7: Verified Financial Ledger Dashboard */}
+      <section className="prod-feature-story">
+        <div className="prod-feature-container">
+          <div className="prod-story-text">
+            <span className="prod-story-kicker">DECISIONS BACKED BY LIVE DATA</span>
+            <h2 className="prod-story-title">KNOW WHAT&apos;S HAPPENING. KNOW WHAT TO DO NEXT.</h2>
+            <p className="prod-story-desc">
+              Turn raw daily customer bills into clean financial clarity. Inspect gross revenue,
+              purchase costs, realized profit margins, and top-moving staples all on one screen.
+            </p>
+            <div className="prod-story-checks">
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>
+                  Real Profit Visibility: Revenue strictly separated from purchase cost (COGS)
+                </span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Top selling products ranked by units and profit contribution</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Consistent figures across Dashboard cards, Sales History &amp; Chatbot</span>
+              </div>
+              <div className="prod-story-check-item">
+                <CheckCircle2 size={16} color="#2563eb" />
+                <span>Instant low-stock attention counters with unit remaining status</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="prod-story-media">
+            <div className="analytics-visual-dashboard">
+              <div className="analytics-dash-top">
+                <span className="analytics-dash-badge">
+                  <Check size={13} strokeWidth={3} />
+                  Verified Financial Ledger
+                </span>
+                <span className="analytics-live-sync">
+                  <span className="live-pulse-dot green" />
+                  Live Sync
+                </span>
+              </div>
+
+              <div className="kpi-two-col-grid">
+                <div className="kpi-mini-card luxury-kpi-glass">
+                  <div className="kpi-card-label">Gross Revenue</div>
+                  <div className="kpi-card-val text-navy">
+                    <AnimatedNumber
+                      value={heroSalesValue}
+                      formatter={(n) => formatINR(Math.round(n))}
+                    />
+                  </div>
+                  <div className="kpi-card-delta sky">
+                    ↑ <AnimatedNumber value={heroProductsValue} /> tracked staples
+                  </div>
+                </div>
+
+                <div className="kpi-mini-card luxury-kpi-electric">
+                  <div className="kpi-card-label text-white-80">Realized Gross Profit</div>
+                  <div className="kpi-card-val text-white">
+                    <AnimatedNumber
+                      value={heroProfitValue}
+                      formatter={(n) => formatINR(Math.round(n))}
+                    />
+                  </div>
+                  <div className="kpi-card-delta light">
+                    <AnimatedNumber value={heroMarginValue} decimals={1} suffix="%" /> Realized
+                    Margin
+                  </div>
+                </div>
+              </div>
+
+              <div className="analytics-bar-section">
+                <div className="analytics-bar-title">Sample Store Product Share</div>
+                <div className="analytics-bar-row">
+                  <span>Rice packet</span>
+                  <div className="analytics-bar-track">
+                    <div className="analytics-bar-fill indigo" style={{ width: '78%' }} />
+                  </div>
+                  <strong>₹300</strong>
+                </div>
+                <div className="analytics-bar-row">
+                  <span>Cooking oil (1L)</span>
+                  <div className="analytics-bar-track">
+                    <div className="analytics-bar-fill sky" style={{ width: '58%' }} />
+                  </div>
+                  <strong>₹450</strong>
+                </div>
+                <div className="analytics-bar-row">
+                  <span>Tea powder (250 g)</span>
+                  <div className="analytics-bar-track">
+                    <div className="analytics-bar-fill emerald" style={{ width: '32%' }} />
+                  </div>
+                  <strong>5 left</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 8: Shopkeeper Storytelling Showcase (prod-storytelling-section) */}
+      <section className="prod-storytelling-section">
+        <div className="storytelling-container">
+          <div className="storytelling-header">
+            <span className="prod-story-kicker">DUKAANAI IN PRACTICE</span>
+            <h2 className="section-heading">
+              BUILT FOR THE REAL CHALLENGES BEHIND EVERY SHOP COUNTER.
+            </h2>
+          </div>
+
+          <div className="storytelling-hero-grid">
+            <div className="storytelling-photo-col">
+              <div className="story-media-stack">
+                <div className="collage-floating-bags story-cart-tl">
+                  <LandingShoppingCartSvg className="collage-bags-svg" />
+                </div>
+
+                <div className="lifestyle-image-sculpted">
+                  <img
+                    src="/images/retail-storefront.jpg"
+                    alt="Clean gourmet spice and retail store interior"
+                    className="organic-img"
+                  />
+                </div>
+
+                <div className="story-floating-boutique-badge">
+                  <span className="boutique-avatar-gradient">
+                    <Store size={17} color="#ffffff" />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0f172a' }}>
+                      Sample Kirana &amp; Provision Store
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                      Provision Goods · Live Stock &amp; Billing
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="landing-chat-stream">
-              <div className="chat-bubble-row user">
-                <div className="chat-avatar user">You</div>
-                <div className="chat-bubble user">I sold 5 packets of rice today.</div>
-              </div>
+            <div className="storytelling-profile-col">
+              <div className="store-profile-card">
+                <div className="profile-card-topbar">
+                  <div>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b' }}>
+                      STORE ARCHITECTURE PROFILE
+                    </div>
+                    <h3 style={{ fontSize: '1.22rem', fontWeight: 700, marginTop: 2 }}>
+                      Your Personal Retail Workspace
+                    </h3>
+                  </div>
+                  <span className="profile-live-tag">
+                    <span className="live-pulse-dot green" />
+                    Private DB
+                  </span>
+                </div>
 
-              <div className="chat-bubble-row assistant">
-                <div className="chat-avatar assistant">AI</div>
-                <div className="chat-bubble assistant">
-                  <p>
-                    I understood that you sold 5 packets of rice. Would you like to confirm this
-                    transaction?
-                  </p>
-                  <div className="mini-ui-preview" style={{ background: '#ffffff', marginTop: 10 }}>
-                    <div className="mini-ui-row">
-                      <span>
-                        Rice packet × <AnimatedNumber value={5} duration={800} /> packets
-                      </span>
-                      <strong className="tabular-nums">
-                        <AnimatedNumber value={300} formatter={(n) => formatINR(Math.round(n))} />
-                      </strong>
-                    </div>
-                    <div className="mini-ui-row">
-                      <span>Purchase Cost</span>
-                      <span className="tabular-nums">
-                        <AnimatedNumber value={225} formatter={(n) => formatINR(Math.round(n))} />
-                      </span>
-                    </div>
-                    <div className="mini-ui-row">
-                      <span style={{ color: '#059669', fontWeight: 700 }}>Expected Profit</span>
-                      <strong className="tabular-nums" style={{ color: '#059669' }}>
-                        <AnimatedNumber value={75} formatter={(n) => formatINR(Math.round(n))} />
-                      </strong>
+                <div className="profile-lux-tiles-stack">
+                  <div className="profile-lux-tile">
+                    <span className="lux-tile-icon-box tile-indigo">
+                      <Mic size={18} />
+                    </span>
+                    <div>
+                      <div className="lux-tile-title">Voice-First Sale Logging</div>
+                      <div className="lux-tile-desc">
+                        Speak orders hands-free while bagging customer staples.
+                      </div>
                     </div>
                   </div>
-                  {previewStep === 1 && (
-                    <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                      <button
-                        type="button"
-                        className="btn btn-success btn-sm"
-                        onClick={() => setPreviewStep(2)}
-                      >
-                        Confirm Sale
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => setPreviewStep(1)}
-                      >
-                        Cancel
-                      </button>
+
+                  <div className="profile-lux-tile">
+                    <span className="lux-tile-icon-box tile-sky">
+                      <Package size={18} />
+                    </span>
+                    <div>
+                      <div className="lux-tile-title">Multi-Unit Stock &amp; Thresholds</div>
+                      <div className="lux-tile-desc">
+                        Track packets, litres, kilograms &amp; instant supplier restocks.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="profile-lux-tile">
+                    <span className="lux-tile-icon-box tile-emerald">
+                      <TrendingUp size={18} />
+                    </span>
+                    <div>
+                      <div className="lux-tile-title">Exact Revenue &amp; Profit Math</div>
+                      <div className="lux-tile-desc">
+                        Real-time backend calculations from cost to selling price.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="profile-card-footer">
+                  <div className="footer-metric-pill">en-IN / hi-IN / ta-IN Voice</div>
+                  <div className="footer-metric-pill">Confirm Before Save</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 9: 5-Stage Horizontal Automation Pipeline (prod-n8n-showcase) */}
+      <section className="prod-n8n-showcase">
+        <div className="n8n-inner-container">
+          <div className="section-center-header">
+            <span className="section-kicker">Architecture &amp; Flow</span>
+            <h2 className="section-heading">
+              VOICE MAKES IT EFFORTLESS.
+              <br />
+              CONFIRMATION MAKES IT ACCURATE.
+            </h2>
+            <p className="section-lead">
+              Every spoken transaction flows through a verified deterministic pipeline before any
+              MongoDB collection is updated.
+            </p>
+          </div>
+
+          <div className="n8n-pipeline-flow">
+            {PIPELINE_NODES.map((node, i) => {
+              const Icon = node.icon;
+              return (
+                <div key={node.step} className="pipeline-step-wrap">
+                  <div className={`flow-node ${node.highlight ? 'highlight-n8n' : ''}`}>
+                    <span className={`node-icon-box ${node.boxClass}`}>
+                      <Icon size={18} />
+                    </span>
+                    <span className="node-step-tag">STEP {node.step}</span>
+                    <div className="node-title">{node.title}</div>
+                    <p className="node-desc">{node.desc}</p>
+                    <span className={`node-status-pill ${node.statusClass}`}>{node.status}</span>
+                  </div>
+                  {i < PIPELINE_NODES.length - 1 && (
+                    <div className="flow-connector-line" aria-hidden="true">
+                      <span className={`connector-pulse pulse-${i + 1}`} />
                     </div>
                   )}
                 </div>
-              </div>
+              );
+            })}
+          </div>
 
-              {previewStep === 2 && (
-                <>
-                  <div className="chat-bubble-row user">
-                    <div className="chat-avatar user">You</div>
-                    <div className="chat-bubble user">Yes, confirm.</div>
-                  </div>
+          <div className="n8n-trust-features">
+            <div className="trust-feature-item">
+              <CheckCircle2 size={16} color="#059669" />
+              <span>Zero external paid AI keys required for core operations</span>
+            </div>
+            <div className="trust-feature-item">
+              <CheckCircle2 size={16} color="#059669" />
+              <span>Strict store isolation between registered merchant accounts</span>
+            </div>
+            <div className="trust-feature-item">
+              <CheckCircle2 size={16} color="#059669" />
+              <span>Audited inventory movements logged on every sale &amp; restock</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                  <div className="chat-bubble-row assistant">
-                    <div className="chat-avatar assistant">AI</div>
-                    <div className="chat-bubble assistant">
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          color: '#059669',
-                          fontWeight: 700,
-                          marginBottom: 4,
-                        }}
-                      >
-                        <CheckCircle2 size={16} />
-                        Confirmed &amp; Updated
-                      </div>
-                      Your sale has been recorded successfully. Your inventory has been updated.
+      {/* Section 10: Staggered Feature Capabilities Island */}
+      <div id="features" className="modelled-island-container">
+        <div className="section-center-header">
+          <span className="section-kicker">Product Capabilities</span>
+          <h2 className="section-heading">
+            Engineered to Solve Real
+            <br />
+            Shop Counter Friction
+          </h2>
+          <p className="section-lead">
+            Every feature in DukaanAI directly eliminates manual notebook work and gives you
+            immediate visibility over stock and daily profit.
+          </p>
+        </div>
+
+        <div className="features-stagger-list">
+          {STAGGER_FEATURES.map((feat, idx) => {
+            const Icon = feat.icon;
+            const isLeft = idx % 2 === 0;
+            return (
+              <div
+                key={feat.num}
+                className={`feature-stagger-row ${isLeft ? 'row-left' : 'row-right'}`}
+              >
+                <div
+                  ref={(el) => {
+                    featureRowsRef.current[idx] = el;
+                  }}
+                  className={`feature-card feature-jumping-box ${
+                    isLeft ? 'jump-from-left' : 'jump-from-right'
+                  }`}
+                >
+                  <div className="feature-card-meta-row">
+                    <div className="feature-card-meta-main">
+                      <span className="feature-icon-circle">
+                        <Icon size={18} />
+                      </span>
+                      <span className="feature-num-pill">{feat.num}</span>
+                      <span className={`badge badge-${feat.tagTone}`}>{feat.tag}</span>
                     </div>
                   </div>
-                </>
-              )}
-            </div>
 
-            <div className="landing-chat-footer">
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  color: '#64748b',
-                  fontSize: '0.85rem',
-                }}
-              >
-                <Mic size={16} color="#2563eb" />
-                <span>Ready for voice or text commands inside your workspace</span>
-              </div>
-              <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary btn-sm">
-                Try Live Chatbot
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+                  <h3 className="feature-card-heading">{feat.title}</h3>
+                  <p className="feature-desc">{feat.desc}</p>
 
-      {/* Section 8: Benefits */}
-      <section id="benefits" className="landing-section landing-section-alt">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">Benefits for Shop Owners</span>
-            <h2 className="section-heading">Built for Real Indian Retail Counters</h2>
-            <p className="section-lead">
-              Practical speed, financial clarity, and dependable offline-capable parsing that fits
-              everyday shop workflows.
-            </p>
-          </div>
-
-          <div className="saas-grid-3">
-            {BENEFITS.map((b) => {
-              const Icon = b.icon;
-              return (
-                <div key={b.title} className="saas-card">
-                  <div className="saas-icon-box success">
-                    <Icon size={20} />
+                  <div className="feature-mini-box">
+                    <div className="feature-mini-head">
+                      <span>{feat.previewTitle}</span>
+                      <span className={`badge badge-${feat.previewTone}`}>{feat.previewBadge}</span>
+                    </div>
+                    <div className="feature-mini-line">{feat.previewLine}</div>
+                    <div className="feature-mini-meta">{feat.previewMeta}</div>
                   </div>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 6 }}>
-                    {b.title}
-                  </h3>
-                  <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.55 }}>
-                    {b.desc}
-                  </p>
+
+                  <div className="feature-highlights">
+                    {feat.checks.map((c) => (
+                      <div key={c} className="feature-highlight-item">
+                        <Check size={14} color="#059669" strokeWidth={2.8} />
+                        <span>{c}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
-      </section>
+      </div>
 
-      {/* Section 9: FAQ */}
-      <section id="faq" className="landing-section">
-        <div className="landing-inner">
-          <div className="section-center-header">
-            <span className="section-kicker">FAQ</span>
-            <h2 className="section-heading">Frequently Asked Questions</h2>
-            <p className="section-lead">
-              Clear answers about voice support, database security, and zero-key startup.
-            </p>
-          </div>
+      {/* Section 11: How It Works 6-Step Island */}
+      <div id="how-it-works" className="modelled-island-container">
+        <div className="section-center-header">
+          <span className="section-kicker">End-to-End Operational Pipeline</span>
+          <h2 className="section-heading">
+            How DukaanAI Works
+            <br />
+            From Day One
+          </h2>
+          <p className="section-lead">
+            Set up in under a minute and manage sales, restocks, and daily profit cleanly through
+            voice or text.
+          </p>
+        </div>
 
-          <div className="faq-list">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div key={item.q} className="faq-item">
-                  <button
-                    type="button"
-                    className="faq-question-btn"
-                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                    aria-expanded={isOpen}
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      size={18}
-                      style={{
-                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.18s ease',
-                        flexShrink: 0,
-                      }}
-                    />
-                  </button>
-                  {isOpen && <div className="faq-answer">{item.a}</div>}
+        <div className="steps-container">
+          {HOW_STEPS.map((st) => {
+            const Icon = st.icon;
+            return (
+              <div key={st.num} className="step-card">
+                <div className="step-num-badge">
+                  <AnimatedNumber value={Number(st.num)} duration={700} formatter={(n) => String(Math.round(n)).padStart(2, '0')} />
                 </div>
-              );
-            })}
-          </div>
+                <div className="step-icon-glow">
+                  <Icon size={20} color="#0284c7" />
+                </div>
+                <h3 className="step-card-title">{st.title}</h3>
+                <p className="step-card-desc">{st.desc}</p>
+                <div className="step-meta">{st.pill}</div>
+              </div>
+            );
+          })}
         </div>
-      </section>
 
-      {/* Section 10: Final CTA */}
-      <section className="cta-banner">
-        <div className="landing-inner">
-          <h2>Your Business Deserves a Smarter Way to Grow.</h2>
-          <p>Start managing your shop with the power of voice and intelligent automation.</p>
-          <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary btn-pill">
-            Get Started with DukaanAI
-            <ArrowRight size={17} />
+        <div className="island-cta-row">
+          <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary btn-pill ref-indigo-btn">
+            Get Started in 1 Minute
+            <ArrowRight size={16} />
           </Link>
+          <button
+            type="button"
+            className="btn btn-secondary btn-pill"
+            onClick={() => scrollToSection('faq')}
+          >
+            Read Frequently Asked Questions
+          </button>
         </div>
-      </section>
+      </div>
 
-      {/* Section 11: Footer */}
-      <footer className="saas-footer">
-        <div className="footer-grid">
-          <div>
-            <div className="saas-brand" style={{ marginBottom: 12 }}>
-              <span className="saas-brand-mark" aria-hidden="true">
-                <ShoppingBag size={18} />
-              </span>
-              <span className="saas-brand-text">DukaanAI</span>
-            </div>
-            <p style={{ fontSize: '0.9rem', color: '#64748b', maxWidth: 320, lineHeight: 1.6 }}>
-              Voice-first smart retail business assistant helping independent shopkeepers manage
-              sales, inventory, and gross profit effortlessly.
-            </p>
-          </div>
-
-          <div>
-            <div className="footer-col-title">Product</div>
-            <div className="footer-links">
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => scrollToSection('home')}
-              >
-                Home
-              </button>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => scrollToSection('features')}
-              >
-                Features
-              </button>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => scrollToSection('how-it-works')}
-              >
-                How It Works
-              </button>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => scrollToSection('benefits')}
-              >
-                Benefits
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <div className="footer-col-title">Account</div>
-            <div className="footer-links">
-              <Link to="/login" className="footer-link-btn">
-                Login
-              </Link>
-              <Link to="/signup" className="footer-link-btn">
-                Get Started
-              </Link>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => scrollToSection('faq')}
-              >
-                FAQ
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <div className="footer-col-title">Company &amp; Legal</div>
-            <div className="footer-links">
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => setInfoModalKey('about')}
-              >
-                About
-              </button>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => setInfoModalKey('contact')}
-              >
-                Contact
-              </button>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => setInfoModalKey('privacy')}
-              >
-                Privacy Policy
-              </button>
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => setInfoModalKey('terms')}
-              >
-                Terms of Service
-              </button>
-            </div>
-          </div>
+      {/* Section 12: Transparent Access / Setup Plans Island */}
+      <div id="plans" className="modelled-island-container">
+        <div className="section-center-header">
+          <span className="section-kicker">Built for Independent Merchants</span>
+          <h2 className="section-heading">
+            Simple, Open Setup for
+            <br />
+            Every Retail Counter
+          </h2>
+          <p className="section-lead">
+            All core voice billing, live stock tracking, and profit analytics work straight out of
+            the box with no hidden fees.
+          </p>
         </div>
 
-        <div className="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} DukaanAI. All rights reserved.</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <ShieldCheck size={15} color="#059669" />
-            Smart Voice-First Retail Management
-          </span>
+        <div className="pricing-grid">
+          {PLAN_CARDS.map((plan) => (
+            <div key={plan.name} className={`pricing-card ${plan.popular ? 'popular' : ''}`}>
+              {plan.popular && <span className="popular-badge">Most Popular</span>}
+              <h3 className="plan-name">{plan.name}</h3>
+              <p className="plan-desc">{plan.desc}</p>
+
+              <div className="plan-pricing-area">
+                <div className="plan-price-row">
+                  <span className="plan-price">
+                    {plan.prefix !== undefined ? plan.prefix : '₹'}
+                    <AnimatedNumber value={Number(plan.price)} duration={900} />
+                    {plan.suffix || ''}
+                  </span>
+                  <span className="plan-unit">{plan.unit}</span>
+                </div>
+                <div className="plan-sub">{plan.sub}</div>
+              </div>
+
+              <Link
+                to={isAuthenticated ? '/app' : plan.to}
+                className={`btn btn-pill plan-cta ${
+                  plan.popular ? 'btn-primary ref-indigo-btn' : 'btn-secondary'
+                }`}
+              >
+                {plan.cta}
+                <ArrowRight size={15} />
+              </Link>
+
+              <div className="plan-features-list">
+                {plan.features.map((feat) => (
+                  <div key={feat} className="plan-feature-item">
+                    <Check size={15} color="#0284c7" strokeWidth={2.6} style={{ flexShrink: 0 }} />
+                    <span>{feat}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Section 13: FAQ Island */}
+      <div id="faq" className="modelled-island-container">
+        <div className="section-center-header">
+          <span className="section-kicker">Frequently Asked Questions</span>
+          <h2 className="section-heading">
+            Everything You Need
+            <br />
+            To Know
+          </h2>
+          <p className="section-lead">
+            Clear answers about voice support, stock tracking, security, and local zero-key
+            deployment.
+          </p>
+        </div>
+
+        <div className="faq-accordion">
+          {FAQS.map((item, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div key={item.q} className={`faq-item ${isOpen ? 'active' : ''}`}>
+                <button
+                  type="button"
+                  className="faq-question"
+                  onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                  aria-expanded={isOpen}
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    size={18}
+                    style={{
+                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.18s ease',
+                      flexShrink: 0,
+                    }}
+                  />
+                </button>
+                {isOpen && <div className="faq-answer">{item.a}</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Section 14: Final CTA Island */}
+      <div id="next" className="modelled-island-container next-island">
+        <div className="next-section-inner">
+          <span className="section-kicker">Ready for Faster Retail Billing</span>
+          <h2 className="section-heading">
+            Your Business Deserves a
+            <br />
+            Smarter Way to Grow
+          </h2>
+          <p className="section-lead">
+            Start managing your shop sales, inventory alerts, and real daily profit with natural
+            voice commands today.
+          </p>
+          <div className="island-cta-row">
+            <Link
+              to={isAuthenticated ? '/app' : '/signup'}
+              className="btn btn-primary btn-pill ref-indigo-btn"
+            >
+              Get Started with DukaanAI
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="next-trust-row">
+            <span>
+              <CheckCircle2 size={14} color="#059669" /> Free store setup
+            </span>
+            <span>
+              <CheckCircle2 size={14} color="#059669" /> Starter staples optional
+            </span>
+            <span>
+              <CheckCircle2 size={14} color="#059669" /> Confirm every bill before saving
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Section 15: 5-Column Reference-Matched Footer */}
+      <footer className="saas-footer ref-footer">
+        <div className="ref-container">
+          <div className="ref-footer-top">
+            <div className="footer-brand">
+              <div className="saas-brand" style={{ marginBottom: 12 }}>
+                <span className="saas-brand-mark" aria-hidden="true">
+                  <ShoppingBag size={18} />
+                </span>
+                <span className="saas-brand-text">DukaanAI</span>
+              </div>
+              <p className="footer-brand-desc">
+                Your Shop. Your Voice. Your Business, Simplified. Intelligent voice-based sales
+                recording, live stock management, and real-time profit clarity for retail owners.
+              </p>
+              <div className="footer-status-pill">
+                <span className="live-pulse-dot green" />
+                <span>Voice &amp; Ledger Systems Ready</span>
+              </div>
+            </div>
+
+            <div className="footer-column">
+              <div className="footer-col-title">Product</div>
+              <div className="footer-links">
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => scrollToSection('home')}
+                >
+                  Home
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => scrollToSection('product')}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => scrollToSection('features')}
+                >
+                  Features
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => scrollToSection('how-it-works')}
+                >
+                  How It Works
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => scrollToSection('plans')}
+                >
+                  Setup Plans
+                </button>
+              </div>
+            </div>
+
+            <div className="footer-column">
+              <div className="footer-col-title">Built For</div>
+              <div className="footer-links">
+                <span className="footer-text-item">Grocery &amp; Kirana</span>
+                <span className="footer-text-item">Provision Merchants</span>
+                <span className="footer-text-item">Bakery &amp; Dairy</span>
+                <span className="footer-text-item">Medical &amp; General</span>
+              </div>
+            </div>
+
+            <div className="footer-column">
+              <div className="footer-col-title">Account</div>
+              <div className="footer-links">
+                <Link to="/login" className="footer-link-btn">
+                  Login
+                </Link>
+                <Link to="/signup" className="footer-link-btn">
+                  Create Account
+                </Link>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => scrollToSection('faq')}
+                >
+                  FAQ &amp; Help
+                </button>
+              </div>
+            </div>
+
+            <div className="footer-column">
+              <div className="footer-col-title">Company &amp; Legal</div>
+              <div className="footer-links">
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setInfoModalKey('about')}
+                >
+                  About DukaanAI
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setInfoModalKey('contact')}
+                >
+                  Contact
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setInfoModalKey('privacy')}
+                >
+                  Privacy Policy
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setInfoModalKey('terms')}
+                >
+                  Terms of Service
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span>&copy; {new Date().getFullYear()} DukaanAI. All rights reserved.</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <ShieldCheck size={15} color="#059669" />
+              <span>Private Store Isolation • Confirm Before Save • Built for Indian Retail</span>
+            </span>
+          </div>
         </div>
       </footer>
 
@@ -1049,7 +1699,7 @@ export default function LandingPage() {
                 marginBottom: 12,
               }}
             >
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
                 {INFO_MODALS[infoModalKey].title}
               </h3>
               <button

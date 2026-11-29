@@ -5,9 +5,9 @@ import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
+  { id: 'product', label: 'Product' },
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How It Works' },
-  { id: 'benefits', label: 'Benefits' },
   { id: 'faq', label: 'FAQ' },
 ];
 
