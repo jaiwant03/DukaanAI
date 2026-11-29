@@ -2039,7 +2039,7 @@
   inset: 0;
   background-image: url('/images/login-hero-bg.jpg');
   background-size: cover;
-  background-position: 62% center;
+  background-position: 84% center;
   background-repeat: no-repeat;
   z-index: 0;
 }
@@ -2050,9 +2050,9 @@
   background: linear-gradient(
       90deg,
       rgba(5, 13, 34, 0.94) 0%,
-      rgba(7, 19, 48, 0.84) 44%,
-      rgba(8, 22, 54, 0.36) 76%,
-      rgba(8, 22, 54, 0.14) 100%
+      rgba(7, 19, 48, 0.86) 46%,
+      rgba(8, 22, 54, 0.25) 70%,
+      rgba(8, 22, 54, 0.08) 100%
     ),
     radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.18), transparent 44%);
   z-index: 1;
@@ -2208,7 +2208,7 @@
   top: 0;
   right: -1px;
   bottom: 0;
-  width: clamp(68px, 6.2vw, 112px);
+  width: clamp(54px, 5vw, 88px);
   height: 100%;
   z-index: 4;
   pointer-events: none;
