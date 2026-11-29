@@ -1674,8 +1674,8 @@
 }
 
 .organic-media-frame {
-  width: clamp(440px, 40vw, 680px);
-  height: clamp(355px, 31vw, 520px);
+  width: clamp(460px, 43vw, 760px);
+  height: clamp(360px, 32vw, 540px);
   max-width: 100%;
   border-radius: 170px 40px 170px 40px;
   overflow: hidden;
@@ -2731,8 +2731,8 @@
 /* ---------- Sections 10-14: Modelled Sky-Blue Blueprint Islands ---------- */
 .modelled-island-container {
   max-width: none;
-  width: calc(100% - clamp(24px, 3vw, 48px));
-  margin: 32px auto;
+  width: calc(100% - clamp(16px, 2vw, 32px));
+  margin: 28px auto;
   background-color: #ffffff;
   background-image: radial-gradient(ellipse at 15% 15%, rgba(186, 230, 253, 0.75), transparent 55%),
     radial-gradient(ellipse at 85% 55%, rgba(224, 242, 254, 0.6), transparent 55%),
