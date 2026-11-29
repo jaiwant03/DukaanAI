@@ -69,6 +69,7 @@
   font-weight: 600;
   cursor: pointer;
   padding: 6px 2px;
+  white-space: nowrap;
   transition: color 0.16s ease;
 }
 
@@ -97,6 +98,7 @@
 .saas-nav-actions .btn-pill-sm {
   font-size: 0.98rem !important;
   padding: 10px 22px !important;
+  white-space: nowrap;
 }
 
 .saas-nav-login-btn {
@@ -139,7 +141,17 @@
   display: none;
 }
 
-@media (max-width: 880px) {
+@media (max-width: 1120px) {
+  .saas-nav-links {
+    gap: 20px;
+  }
+
+  .saas-nav-link {
+    font-size: 0.96rem;
+  }
+}
+
+@media (max-width: 960px) {
   .saas-nav-links,
   .saas-nav-actions {
     display: none;
@@ -285,7 +297,7 @@
     radial-gradient(ellipse at 85% 42%, rgba(224, 242, 254, 0.78), transparent 55%),
     radial-gradient(ellipse at 50% 100%, rgba(245, 243, 255, 0.85), transparent 70%),
     #ffffff;
-  padding: clamp(32px, 4.2vw, 56px) 0 clamp(44px, 5vw, 72px);
+  padding: clamp(22px, 2.8vw, 48px) 0 clamp(34px, 3.8vw, 64px);
   border-bottom: 1px solid #e2e8f0;
   overflow: hidden;
   z-index: 1;
@@ -381,12 +393,17 @@
 
 .hero-title {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: clamp(2.15rem, 3.85vw, 4.6rem);
+  font-size: clamp(1.92rem, 3.7vw, 4.5rem);
   font-weight: 700;
   line-height: 1.09;
   letter-spacing: -0.032em;
   color: #0f172a;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+}
+
+.hero-phrase {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .hero-line {
@@ -472,16 +489,16 @@
 .hero-subtitle {
   font-size: clamp(1.06rem, 1.42vw, 1.4rem);
   color: #334155;
-  line-height: 1.58;
-  margin-bottom: 26px;
+  line-height: 1.56;
+  margin-bottom: 22px;
   max-width: min(100%, clamp(520px, 38vw, 720px));
 }
 
 .hero-check-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, max-content));
-  gap: 13px 38px;
-  margin-bottom: 28px;
+  gap: 12px 38px;
+  margin-bottom: 24px;
 }
 
 .hero-check-item {
@@ -522,6 +539,14 @@
 .hero-email-form:focus-within {
   border-color: #2563eb;
   box-shadow: 0 12px 32px rgba(37, 99, 235, 0.18), 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.hero-email-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .hero-email-input {
@@ -570,7 +595,12 @@
     flex-direction: column;
     align-items: stretch;
     border-radius: 18px;
-    padding: 10px;
+    padding: 8px 10px 10px 14px;
+    gap: 8px;
+  }
+
+  .hero-email-field {
+    padding: 2px 4px;
   }
 
   .hero-email-form .btn {
@@ -698,8 +728,8 @@
 /* Floating Middle-Left Dark Metrics Card */
 .showcase-dark-float {
   position: absolute;
-  top: 40%;
-  left: clamp(0px, 1%, 22px);
+  top: 37%;
+  left: clamp(-14px, -0.5vw, 10px);
   z-index: 8;
   background: linear-gradient(155deg, #131b2e 0%, #090d16 100%);
   color: #ffffff;
@@ -845,7 +875,7 @@
   position: relative;
   z-index: 5;
   width: clamp(248px, 19.2vw, 294px);
-  min-height: clamp(460px, 61vh, 555px);
+  min-height: clamp(445px, 59vh, 540px);
   display: flex;
   flex-direction: column;
   background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
@@ -854,7 +884,7 @@
   box-shadow: 0 30px 64px rgba(15, 23, 42, 0.25), 0 8px 24px rgba(79, 70, 229, 0.14);
   transform: rotate(6.5deg);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-  margin-left: clamp(18px, 4%, 44px);
+  margin-left: clamp(32px, 5.2%, 68px);
 }
 
 .showcase-phone:hover {
@@ -1111,7 +1141,7 @@
 }
 
 .showcase-phone-composer {
-  margin: auto 12px 12px;
+  margin: auto 12px 10px;
   padding: 5px 5px 5px 13px;
   border-radius: 999px;
   background: #f1f5f9;

@@ -549,11 +549,17 @@ export default function LandingPage() {
 
             <h1 className="hero-title">
               <span className="hero-line hero-line-1">
-                Your <span className="hero-highlight-word">Shop</span>. Your{' '}
-                <span className="hero-highlight-word">Voice</span>.
+                <span className="hero-phrase">
+                  Your <span className="hero-highlight-word">Shop</span>.
+                </span>{' '}
+                <span className="hero-phrase">
+                  Your <span className="hero-highlight-word">Voice</span>.
+                </span>
               </span>
               <span className="hero-line hero-line-2">
-                Your <span className="hero-highlight-word">Business</span>,
+                <span className="hero-phrase">
+                  Your <span className="hero-highlight-word">Business</span>,
+                </span>
               </span>
               <span className="hero-line hero-line-3">
                 <span className="hero-highlight-word">
@@ -598,18 +604,20 @@ export default function LandingPage() {
             </div>
 
             <form className="hero-email-form" onSubmit={handleHeroEmailSubmit} noValidate>
-              <Mail size={18} color="#94a3b8" style={{ flexShrink: 0 }} aria-hidden="true" />
-              <input
-                type="email"
-                className="hero-email-input"
-                value={heroEmail}
-                onChange={(e) => {
-                  setHeroEmail(e.target.value);
-                  if (heroEmailError) setHeroEmailError('');
-                }}
-                placeholder="Enter your email"
-                aria-label="Enter your email to get started"
-              />
+              <div className="hero-email-field">
+                <Mail size={18} color="#94a3b8" style={{ flexShrink: 0 }} aria-hidden="true" />
+                <input
+                  type="email"
+                  className="hero-email-input"
+                  value={heroEmail}
+                  onChange={(e) => {
+                    setHeroEmail(e.target.value);
+                    if (heroEmailError) setHeroEmailError('');
+                  }}
+                  placeholder="Enter your email"
+                  aria-label="Enter your email to get started"
+                />
+              </div>
               <button type="submit" className="btn btn-primary btn-pill ref-indigo-btn">
                 {isAuthenticated ? 'Open Chatbot' : 'Get Started'}
                 <ArrowRight size={16} />

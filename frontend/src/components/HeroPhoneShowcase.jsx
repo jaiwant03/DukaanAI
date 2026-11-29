@@ -30,7 +30,7 @@ export default function HeroPhoneShowcase({
 
   return (
     <div className="hero-phone-stage">
-      {/* 3D Diagonal Indigo-Violet Upward Arrow Behind Top-Right */}
+      {/* Blue & Violet Decorative Paper-Plane Element Behind Top-Right */}
       <svg
         className="showcase-rising-arrow"
         viewBox="0 0 180 180"
@@ -38,25 +38,29 @@ export default function HeroPhoneShowcase({
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="showcaseArrowMain" x1="0%" y1="100%" x2="100%" y2="0%">
+          <linearGradient id="showcasePlaneMain" x1="0%" y1="100%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#3b82f6" />
             <stop offset="55%" stopColor="#6366f1" />
             <stop offset="100%" stopColor="#7c3aed" />
           </linearGradient>
-          <linearGradient id="showcaseArrowSide" x1="0%" y1="100%" x2="100%" y2="0%">
+          <linearGradient id="showcasePlaneFold" x1="0%" y1="100%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#1e40af" />
             <stop offset="100%" stopColor="#4338ca" />
           </linearGradient>
         </defs>
         <path
-          d="M18 148 L96 86 L92 104 L154 22 L76 44 L94 56 L10 124 Z"
-          fill="url(#showcaseArrowSide)"
-          transform="translate(8, 10)"
-          opacity="0.72"
+          d="M154 22 L18 76 L62 104 Z"
+          fill="url(#showcasePlaneMain)"
+          opacity="0.92"
         />
         <path
-          d="M18 148 L96 86 L92 104 L154 22 L76 44 L94 56 L10 124 Z"
-          fill="url(#showcaseArrowMain)"
+          d="M154 22 L62 104 L74 146 L94 114 Z"
+          fill="url(#showcasePlaneFold)"
+          opacity="0.88"
+        />
+        <path
+          d="M154 22 L94 114 L132 138 Z"
+          fill="url(#showcasePlaneMain)"
         />
       </svg>
 
