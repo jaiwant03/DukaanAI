@@ -1257,7 +1257,9 @@
 
   .showcase-pointer-curve {
     width: 24px;
-    right: -14px;
+    right: 26px;
+    bottom: -14px;
+    transform: rotate(90deg);
   }
 
   .showcase-trophy-float,
@@ -1269,6 +1271,12 @@
     width: 100%;
     max-width: 348px;
     justify-content: space-between;
+  }
+
+  .showcase-trophy-float {
+    justify-content: flex-start;
+    gap: 14px;
+    text-align: left;
   }
 
   .showcase-right-float {
@@ -5503,12 +5511,24 @@
 
   .login-split-left {
     min-height: auto;
-    padding: 28px 20px 30px;
+    padding: 28px 20px 54px;
+  }
+
+  .login-wave-divider {
+    top: auto;
+    left: calc(50% - 18px);
+    right: auto;
+    bottom: calc(17px - 50vw);
+    width: 36px;
+    height: 100vw;
+    transform: rotate(90deg);
   }
 
   .login-split-right {
     min-height: auto;
     padding: 24px 16px 38px;
+    background: radial-gradient(circle at 86% 88%, rgba(219, 234, 254, 0.52), transparent 52%),
+      linear-gradient(180deg, #ffffff 0%, #ffffff 18%, #f5f9ff 68%, #e9f2ff 100%);
   }
 }
 
