@@ -17,7 +17,6 @@ import {
   Mail,
   Mic,
   Package,
-  Send,
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
@@ -30,6 +29,7 @@ import { useStore } from '../context/StoreContext';
 import { formatINR } from '../utils/formatters';
 import PublicNavbar from '../components/PublicNavbar';
 import AnimatedNumber from '../components/AnimatedNumber';
+import HeroPhoneShowcase from '../components/HeroPhoneShowcase';
 
 const HERO_SIX_HIGHLIGHTS = [
   { icon: Mic, label: 'Voice-Based Sales Recording' },
@@ -282,9 +282,6 @@ export default function LandingPage() {
   const heroProductsValue = isLiveUserOverview
     ? overview.inventorySummary?.totalProducts ?? 0
     : 6;
-  const heroLowStockValue = isLiveUserOverview
-    ? overview.inventorySummary?.lowStockCount ?? 0
-    : 0;
   const heroProfitValue = isLiveUserOverview ? overview.today?.grossProfit || 0 : 150;
 
   return (
@@ -374,214 +371,13 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Column: Indian Retail Owner + Today's Business Overview + Voice Powered + Chatbot Phone */}
+          {/* Right Column: Tilted Interactive Phone UI with Floating Overview Cards */}
           <div className="hero-showcase">
-            <div className="hero-showcase-stage">
-              {/* Floating Today's Business Overview Card */}
-              <div className="hero-overview-float" aria-label="Today's Business Overview preview">
-                <div className="hero-overview-head">
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <TrendingUp size={15} color="#059669" />
-                    <span>Today&apos;s Business Overview</span>
-                  </span>
-                  <span
-                    className={`badge ${isLiveUserOverview ? 'badge-success' : 'badge-blue'}`}
-                    style={{ fontSize: '0.68rem', padding: '2px 8px' }}
-                  >
-                    {isLiveUserOverview ? 'Live Store' : 'Sample Preview'}
-                  </span>
-                </div>
-
-                <div className="hero-overview-tiles">
-                  <div className="overview-mini-tile blue">
-                    <ShoppingBag size={14} color="#2563eb" />
-                    <div className="overview-mini-val tabular-nums">
-                      <AnimatedNumber
-                        value={heroSalesValue}
-                        startImmediately
-                        duration={1300}
-                        formatter={(n) => formatINR(Math.round(n))}
-                      />
-                    </div>
-                    <div className="overview-mini-lbl">Sales Today</div>
-                  </div>
-                  <div className="overview-mini-tile green">
-                    <Package size={14} color="#059669" />
-                    <div className="overview-mini-val tabular-nums">
-                      <AnimatedNumber value={heroProductsValue} startImmediately duration={950} />
-                    </div>
-                    <div className="overview-mini-lbl">Products</div>
-                  </div>
-                  <div className="overview-mini-tile amber">
-                    <Bell size={14} color="#ea580c" />
-                    <div className="overview-mini-val tabular-nums">
-                      <AnimatedNumber value={heroLowStockValue} startImmediately duration={950} />
-                    </div>
-                    <div className="overview-mini-lbl">Low Stock</div>
-                  </div>
-                  <div className="overview-mini-tile indigo">
-                    <TrendingUp size={14} color="#4f46e5" />
-                    <div className="overview-mini-val tabular-nums">
-                      <AnimatedNumber
-                        value={heroProfitValue}
-                        startImmediately
-                        duration={1300}
-                        formatter={(n) => formatINR(Math.round(n))}
-                      />
-                    </div>
-                    <div className="overview-mini-lbl">Profit</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Indian Retail Shop Owner Photograph */}
-              <div className="hero-arch-backdrop">
-                <img
-                  src="/images/shop-owner.jpg"
-                  alt="Indian retail shop owner using DukaanAI voice assistant at his store counter"
-                  className="hero-owner-img"
-                />
-              </div>
-
-              {/* Subtle Voice Arc Decoration */}
-              <svg
-                className="hero-sound-arcs"
-                width="42"
-                height="42"
-                viewBox="0 0 42 42"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M10 14C15 17 15 25 10 28"
-                  stroke="#3B82F6"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M19 8C27 14 27 28 19 34"
-                  stroke="#60A5FA"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-
-              {/* Floating Voice Powered Pill */}
-              <div className="hero-voice-powered-pill">
-                <span className="voice-powered-badge">
-                  <Mic size={20} />
-                </span>
-                <div>
-                  <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a' }}>
-                    Voice Powered
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 500 }}>
-                    Just speak, we&apos;ll handle the rest!
-                  </div>
-                </div>
-              </div>
-
-              {/* Premium Chatbot Phone Mockup */}
-              <div className="hero-phone-mockup" aria-label="DukaanAI mobile chatbot preview">
-                <div className="phone-screen">
-                  <div className="phone-notch" />
-                  <div className="phone-app-header">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                      <span
-                        style={{
-                          width: 24,
-                          height: 24,
-                          borderRadius: 7,
-                          background: '#2563eb',
-                          color: '#ffffff',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <ShoppingBag size={13} />
-                      </span>
-                      <div>
-                        <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f172a' }}>
-                          DukaanAI
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '0.68rem',
-                            color: '#059669',
-                            fontWeight: 700,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
-                          <span
-                            style={{
-                              width: 6,
-                              height: 6,
-                              borderRadius: '50%',
-                              background: '#10b981',
-                            }}
-                          />
-                          Online
-                        </div>
-                      </div>
-                    </div>
-                    <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700 }}>
-                      •••
-                    </span>
-                  </div>
-
-                  <div className="phone-chat-body">
-                    <div className="phone-bubble-user">I sold 5 packets of rice today.</div>
-
-                    <div className="phone-bubble-ai">
-                      Great! I&apos;ve recorded your sale of 5 packets of rice. Your inventory has
-                      been updated.
-                    </div>
-
-                    <div className="phone-confirm-chip">
-                      <CheckCircle2 size={18} color="#059669" style={{ flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#065f46' }}>
-                          Sale Confirmed!
-                        </div>
-                        <div style={{ fontSize: '0.71rem', color: '#047857', fontWeight: 600 }}>
-                          <AnimatedNumber
-                            value={300}
-                            startImmediately
-                            duration={1200}
-                            formatter={(n) => formatINR(Math.round(n))}
-                          />{' '}
-                          · <AnimatedNumber value={5} startImmediately duration={950} /> packets
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="phone-mic-dock">
-                    <div className="phone-wave-bars" aria-hidden="true">
-                      <span style={{ height: 8 }} />
-                      <span style={{ height: 15 }} />
-                      <span style={{ height: 10 }} />
-                      <span style={{ height: 18 }} />
-                      <span style={{ height: 11 }} />
-                    </div>
-                    <div className="phone-mic-circle" aria-hidden="true">
-                      <Mic size={17} />
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <div className="phone-wave-bars" aria-hidden="true">
-                        <span style={{ height: 12 }} />
-                        <span style={{ height: 17 }} />
-                        <span style={{ height: 9 }} />
-                      </div>
-                      <Send size={14} color="#2563eb" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <HeroPhoneShowcase
+              salesValue={heroSalesValue}
+              productsValue={heroProductsValue}
+              profitValue={heroProfitValue}
+            />
           </div>
         </div>
 
