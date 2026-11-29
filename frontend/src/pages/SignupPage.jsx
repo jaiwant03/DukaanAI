@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Mic, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AlertBanner from '../components/AlertBanner';
@@ -7,11 +7,12 @@ import AlertBanner from '../components/AlertBanner';
 export default function SignupPage() {
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [form, setForm] = useState({
     fullName: '',
     shopName: '',
-    email: '',
+    email: location.state?.prefillEmail || '',
     phone: '',
     password: '',
     confirmPassword: '',

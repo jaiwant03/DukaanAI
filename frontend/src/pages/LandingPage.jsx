@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
   Bell,
   Box,
+  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -13,20 +14,17 @@ import {
   IndianRupee,
   Layers,
   Lightbulb,
+  Mail,
   Menu,
   Mic,
   Package,
-  Play,
-  Rocket,
   Send,
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Sparkles,
-  Store,
   TrendingUp,
   X,
-  Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -126,7 +124,7 @@ const HOW_IT_WORKS = [
   {
     step: '4',
     title: 'DukaanAI updates your business records and provides insights.',
-    desc: 'MongoDB stores the transaction, updates stock automatically, and speaks back your confirmation.',
+    desc: 'Your sale is recorded cleanly, stock levels adjust automatically, and DukaanAI speaks back your confirmation.',
   },
 ];
 
@@ -166,62 +164,74 @@ const BENEFITS = [
 const FAQS = [
   {
     q: 'What is DukaanAI?',
-    a: 'DukaanAI is a voice-first smart retail business assistant built on the MERN stack (MongoDB, Express, React, Node.js) that helps small shop owners record sales, manage inventory, and view gross profit through natural conversation.',
+    a: 'DukaanAI is a voice-first smart retail business assistant that helps small shop owners record sales, track inventory, and view daily gross profit through simple natural conversation.',
   },
   {
     q: 'Who can use DukaanAI?',
-    a: 'Independent grocery stores, kirana shops, provision merchants, and small retail counter owners who want fast billing and inventory clarity without complex POS setups.',
+    a: 'Independent grocery stores, kirana shops, provision merchants, and retail counter owners who want fast billing and clear inventory tracking without complex POS setups.',
   },
   {
     q: 'Can I record sales using voice?',
-    a: 'Yes. In supported browsers like Chrome and Edge, DukaanAI uses the Web Speech API to transcribe your voice command and SpeechSynthesis to read back confirmations, with full text input available whenever a microphone is unavailable.',
+    a: 'Yes. In supported browsers like Chrome and Edge, simply tap the microphone to speak your sale and hear spoken confirmation back—with fast text typing always available anytime.',
   },
   {
     q: 'Does DukaanAI track inventory?',
-    a: 'Yes. Inventory is never changed during preview; once you confirm a sale, DukaanAI atomically verifies stock availability, deducts sold quantities in MongoDB, and records an inventory movement log.',
+    a: 'Yes. Inventory never changes while previewing a bill; once you confirm a sale, DukaanAI verifies available stock, deducts sold quantities automatically, and keeps a full stock movement history.',
   },
   {
     q: 'Can I view my business profit?',
-    a: 'Yes. Every product stores both selling price and purchase cost, allowing the backend to compute line-item and daily gross profit accurately from your confirmed sales.',
+    a: 'Yes. Each product tracks both selling price and purchase cost, so DukaanAI calculates line-item and daily gross profit accurately from every confirmed transaction.',
   },
   {
-    q: 'Does DukaanAI require an AI API key?',
-    a: 'No. DukaanAI runs out of the box with zero external AI API keys using its deterministic local command parser. Optional external LLM integration (Groq, OpenAI, or Gemini) can be enabled in backend environment variables.',
+    q: 'Do I need any extra paid AI setup to use DukaanAI?',
+    a: 'No. DukaanAI works out of the box with built-in retail command understanding and zero mandatory third-party AI fees or external keys.',
   },
   {
     q: 'Is my business data stored securely?',
-    a: 'Yes. User passwords are salted and hashed with Node.js scrypt before storage, sessions use hashed Bearer tokens stored in MongoDB, and every product, sale, inventory, and conversation query is scoped strictly to your authenticated shop account.',
+    a: 'Yes. Accounts use encrypted password protection and private store-level isolation so only your signed-in account can access your shop inventory, sales history, and assistant conversations.',
   },
 ];
 
 const INFO_MODALS = {
   about: {
     title: 'About DukaanAI',
-    body: 'DukaanAI is a voice-first retail assistant designed to simplify daily sales logging, inventory management, and gross profit tracking for small Indian retail merchants.',
+    body: 'DukaanAI is a voice-first smart retail assistant built to simplify daily sales logging, inventory management, and gross profit tracking for independent retail shop owners.',
   },
   contact: {
     title: 'Contact & Support',
-    body: 'For hackathon evaluation questions or pilot inquiries, please reach out via the project repository documentation or run DukaanAI locally using Docker Compose.',
+    body: 'Have questions about setting up your shop or onboarding your store catalog? Sign up to explore your personal assistant workspace or reach out to the DukaanAI product team.',
   },
   privacy: {
     title: 'Privacy Policy Summary',
-    body: 'Your shop inventory, sales records, and chatbot conversations are scoped strictly to your authenticated store account in MongoDB. Passwords are hashed using salted scrypt and never stored in plaintext.',
+    body: 'Your store catalog, sales records, and assistant conversations remain private to your authenticated shop account. Passwords are encrypted securely and never stored in plain text.',
   },
   terms: {
     title: 'Terms of Service Summary',
-    body: 'DukaanAI provides retail sales and inventory assistance tools. Shop owners remain responsible for reviewing and confirming each transaction preview before final database recording.',
+    body: 'DukaanAI assists retail merchants with daily sales, stock, and profit tracking. Store owners review and confirm each transaction preview before final record updates.',
   },
 };
 
 export default function LandingPage() {
+  const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { overview } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('home');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [previewStep, setPreviewStep] = useState(2);
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [heroEmail, setHeroEmail] = useState('');
   const [infoModalKey, setInfoModalKey] = useState(null);
+
+  const handleHeroEmailSubmit = (e) => {
+    e.preventDefault();
+    if (isAuthenticated) {
+      navigate('/app');
+      return;
+    }
+    navigate('/signup', {
+      state: heroEmail.trim() ? { prefillEmail: heroEmail.trim() } : undefined,
+    });
+  };
 
   const scrollToSection = (id) => {
     setActiveNav(id);
@@ -398,56 +408,41 @@ export default function LandingPage() {
               manage sales, inventory, purchases and profits through simple voice commands.
             </p>
 
-            <div className="hero-cta-row">
-              <Link to={isAuthenticated ? '/app' : '/signup'} className="btn btn-primary btn-pill">
-                <Rocket size={17} />
-                {isAuthenticated ? 'Open Chatbot' : 'Start for Free'}
-                <ArrowRight size={17} />
-              </Link>
-
-              <button
-                type="button"
-                className="watch-demo-btn"
-                onClick={() => setDemoModalOpen(true)}
-              >
-                <span className="watch-demo-play" aria-hidden="true">
-                  <Play size={13} fill="#ffffff" />
-                </span>
-                Watch Demo
-              </button>
+            <div className="hero-check-grid" aria-label="Core retail capabilities">
+              {[
+                'Voice Sales Recording',
+                'Live Stock Tracking',
+                'Instant Profit Clarity',
+                'Low-Stock Alerts',
+              ].map((label) => (
+                <div key={label} className="hero-check-item">
+                  <span className="hero-check-dot" aria-hidden="true">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
 
-            {/* Truthful capability highlights (no fabricated user counts or ratings) */}
-            <div className="hero-capabilities-row" aria-label="Core capabilities">
-              <div className="hero-cap-item">
-                <span className="hero-cap-icon">
-                  <Store size={18} color="#2563eb" />
-                </span>
-                <div>
-                  <div className="hero-cap-title">Voice-First</div>
-                  <div className="hero-cap-sub">Speak &amp; Confirm Sales</div>
-                </div>
-              </div>
+            <form className="hero-email-form" onSubmit={handleHeroEmailSubmit}>
+              <Mail size={18} color="#94a3b8" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <input
+                type="email"
+                className="hero-email-input"
+                value={heroEmail}
+                onChange={(e) => setHeroEmail(e.target.value)}
+                placeholder="Enter your email"
+                aria-label="Enter your email to get started"
+              />
+              <button type="submit" className="btn btn-primary btn-pill">
+                {isAuthenticated ? 'Open Chatbot' : 'Get Started'}
+                <ArrowRight size={16} />
+              </button>
+            </form>
 
-              <div className="hero-cap-item">
-                <span className="hero-cap-icon">
-                  <ShieldCheck size={18} color="#d97706" />
-                </span>
-                <div>
-                  <div className="hero-cap-title">Zero API Keys</div>
-                  <div className="hero-cap-sub">Local Parser Built In</div>
-                </div>
-              </div>
-
-              <div className="hero-cap-item">
-                <span className="hero-cap-icon">
-                  <Zap size={18} color="#2563eb" />
-                </span>
-                <div>
-                  <div className="hero-cap-title">MongoDB Sync</div>
-                  <div className="hero-cap-sub">Auto Stock &amp; Profit</div>
-                </div>
-              </div>
+            <div className="hero-form-note">
+              <span>✓ Free shop setup</span>
+              <span>✓ Confirm every bill before saving</span>
             </div>
           </div>
 
@@ -728,8 +723,8 @@ export default function LandingPage() {
             <span className="section-kicker">Product Features</span>
             <h2 className="section-heading">Everything Your Counter Needs in One Assistant</h2>
             <p className="section-lead">
-              Each preview below illustrates real workflows connected to MongoDB once you sign in
-              to your store workspace.
+              Each preview below illustrates real workflows connected to your live store records
+              once you sign in to your workspace.
             </p>
           </div>
 
@@ -940,7 +935,7 @@ export default function LandingPage() {
                     DukaanAI Assistant Preview
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Simulated interactive preview (no DB writes)
+                    Interactive sample walkthrough
                   </div>
                 </div>
               </div>
@@ -1257,94 +1252,10 @@ export default function LandingPage() {
           <span>&copy; {new Date().getFullYear()} DukaanAI. All rights reserved.</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <ShieldCheck size={15} color="#059669" />
-            Built with React, Express, MongoDB &amp; Docker
+            Smart Voice-First Retail Management
           </span>
         </div>
       </footer>
-
-      {/* Watch Demo Interactive Modal */}
-      {demoModalOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="DukaanAI Demo Walkthrough"
-          onClick={() => setDemoModalOpen(false)}
-        >
-          <div className="modal-card" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: 12,
-              }}
-            >
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>DukaanAI 3-Step Voice Demo</h3>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setDemoModalOpen(false)}
-                aria-label="Close demo modal"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gap: 12 }}>
-              <div className="mini-ui-preview" style={{ marginTop: 0 }}>
-                <strong style={{ color: '#2563eb' }}>1. Speak or Type Command</strong>
-                <p style={{ marginTop: 4, color: '#334155' }}>
-                  &ldquo;I sold 5 packets of rice and 3 litres of cooking oil.&rdquo;
-                </p>
-              </div>
-              <div className="mini-ui-preview" style={{ marginTop: 0 }}>
-                <strong style={{ color: '#2563eb' }}>2. Verify Live Calculation Preview</strong>
-                <p style={{ marginTop: 4, color: '#334155' }}>
-                  Rice (5 × ₹60 = ₹300) + Cooking oil (3 × ₹150 = ₹450) → Revenue ₹750 · Cost ₹600 ·
-                  Gross Profit ₹150. Stock stays untouched until you confirm.
-                </p>
-              </div>
-              <div className="mini-ui-preview" style={{ marginTop: 0 }}>
-                <strong style={{ color: '#059669' }}>3. Confirm &amp; Auto-Update</strong>
-                <p style={{ marginTop: 4, color: '#334155' }}>
-                  MongoDB saves the sale, reduces Rice to 45 packets and Oil to 27 litres, updates
-                  insights, and reads back a spoken confirmation.
-                </p>
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: 10,
-                marginTop: 18,
-                flexWrap: 'wrap',
-              }}
-            >
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setDemoModalOpen(false);
-                  scrollToSection('chatbot-preview');
-                }}
-              >
-                View Interactive Preview
-              </button>
-              <Link
-                to={isAuthenticated ? '/app' : '/login'}
-                className="btn btn-primary btn-sm"
-                onClick={() => setDemoModalOpen(false)}
-              >
-                Try Live in App
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
 
       {infoModalKey && INFO_MODALS[infoModalKey] && (
         <div
