@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight,
   Building2,
   ChevronDown,
   Eye,
@@ -11,12 +10,12 @@ import {
   Mail,
   Phone,
   ShoppingBag,
-  Sparkles,
   User,
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AlertBanner from '../components/AlertBanner';
-import PublicNavbar from '../components/PublicNavbar';
+import AuthSplitLayout from '../components/AuthSplitLayout';
 
 const SHOP_CATEGORIES = [
   'Grocery & Provision Store',
@@ -31,7 +30,7 @@ const SHOP_CATEGORIES = [
 
 const COUNTRY_OPTIONS = [
   { value: 'India', label: 'India (IN)' },
-  { value: 'United Arab Emirates', label: 'United Arab Emirates (AE)' },
+  { value: 'United Arab Emirates', label: 'UAE (AE)' },
   { value: 'Singapore', label: 'Singapore (SG)' },
   { value: 'United Kingdom', label: 'United Kingdom (GB)' },
   { value: 'United States', label: 'United States (US)' },
@@ -121,266 +120,222 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="luxury-auth-page">
-      <PublicNavbar />
+    <AuthSplitLayout cardClassName="signup-split-card">
+      <div className="login-card-header signup-card-header">
+        <Link to="/" className="login-card-brand" aria-label="Return to DukaanAI Home">
+          <span className="login-card-badge signup-card-badge" aria-hidden="true">
+            <ShoppingBag size={22} strokeWidth={2.2} />
+          </span>
+          <span className="login-card-wordmark signup-card-wordmark">
+            Dukaan<span className="login-card-ai">AI</span>
+          </span>
+        </Link>
 
-      <main className="luxury-auth-main">
-        <div className="luxury-auth-card luxury-auth-card-wide">
-          <div className="luxury-auth-header">
-            <span className="luxury-auth-kicker">
-              <Sparkles size={13} />
-              DukaanAI Merchant Onboarding
+        <h2 className="login-card-title signup-card-title">Create Account</h2>
+        <p className="login-card-subtitle">Start managing your shop with voice today</p>
+      </div>
+
+      <AlertBanner tone="danger" message={error} onDismiss={() => setError('')} />
+
+      <form
+        onSubmit={handleSubmit}
+        className="login-card-form signup-card-form"
+        style={{ marginTop: error ? 12 : 0 }}
+        noValidate
+      >
+        <div className="signup-pill-grid">
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <User size={16} />
             </span>
-            <h1 className="luxury-auth-title">Create Your Shop Account</h1>
-            <p className="luxury-auth-subtitle">
-              Manage your shop billing, live stock tracking, and daily profit through simple voice
-              commands.
-            </p>
+            <input
+              id="signup-name"
+              className="login-pill-input signup-pill-input"
+              value={form.fullName}
+              onChange={(e) => updateField('fullName', e.target.value)}
+              placeholder="Full Name"
+              aria-label="Full Name"
+              autoComplete="name"
+              required
+            />
           </div>
 
-          <AlertBanner tone="danger" message={error} onDismiss={() => setError('')} />
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <Mail size={16} />
+            </span>
+            <input
+              id="signup-email"
+              type="email"
+              className="login-pill-input signup-pill-input"
+              value={form.email}
+              onChange={(e) => updateField('email', e.target.value)}
+              placeholder="Email Address"
+              aria-label="Email Address"
+              autoComplete="email"
+              required
+            />
+          </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="luxury-auth-form"
-            style={{ marginTop: error ? 16 : 0 }}
-            noValidate
-          >
-            <div className="luxury-auth-grid-2">
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-name">
-                  Full Name *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <User size={17} />
-                  </span>
-                  <input
-                    id="signup-name"
-                    className="luxury-input"
-                    value={form.fullName}
-                    onChange={(e) => updateField('fullName', e.target.value)}
-                    placeholder="Ramesh Kumar"
-                    autoComplete="name"
-                    required
-                  />
-                </div>
-              </div>
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <Building2 size={16} />
+            </span>
+            <input
+              id="signup-shop"
+              className="login-pill-input signup-pill-input"
+              value={form.shopName}
+              onChange={(e) => updateField('shopName', e.target.value)}
+              placeholder="Shop Name"
+              aria-label="Shop Name"
+              required
+            />
+          </div>
 
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-email">
-                  Business Email *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <Mail size={17} />
-                  </span>
-                  <input
-                    id="signup-email"
-                    type="email"
-                    className="luxury-input"
-                    value={form.email}
-                    onChange={(e) => updateField('email', e.target.value)}
-                    placeholder="ramesh@yourshop.in"
-                    autoComplete="email"
-                    required
-                  />
-                </div>
-              </div>
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <ShoppingBag size={16} />
+            </span>
+            <select
+              id="signup-category"
+              className="login-pill-input signup-pill-input signup-pill-select"
+              value={form.businessCategory}
+              onChange={(e) => updateField('businessCategory', e.target.value)}
+              aria-label="Shop Category"
+            >
+              {SHOP_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+            <span className="signup-select-arrow" aria-hidden="true">
+              <ChevronDown size={15} />
+            </span>
+          </div>
 
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-shop">
-                  Shop / Business Name *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <Building2 size={17} />
-                  </span>
-                  <input
-                    id="signup-shop"
-                    className="luxury-input"
-                    value={form.shopName}
-                    onChange={(e) => updateField('shopName', e.target.value)}
-                    placeholder="Sri Lakshmi Provision Store"
-                    required
-                  />
-                </div>
-              </div>
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <Globe size={16} />
+            </span>
+            <select
+              id="signup-location"
+              className="login-pill-input signup-pill-input signup-pill-select"
+              value={form.location}
+              onChange={(e) => updateField('location', e.target.value)}
+              aria-label="Country"
+            >
+              {COUNTRY_OPTIONS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <span className="signup-select-arrow" aria-hidden="true">
+              <ChevronDown size={15} />
+            </span>
+          </div>
 
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-category">
-                  Shop Type *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <ShoppingBag size={17} />
-                  </span>
-                  <select
-                    id="signup-category"
-                    className="luxury-select"
-                    value={form.businessCategory}
-                    onChange={(e) => updateField('businessCategory', e.target.value)}
-                  >
-                    {SHOP_CATEGORIES.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="luxury-select-chevron" aria-hidden="true">
-                    <ChevronDown size={16} />
-                  </span>
-                </div>
-              </div>
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <Phone size={16} />
+            </span>
+            <input
+              id="signup-phone"
+              type="tel"
+              className="login-pill-input signup-pill-input"
+              value={form.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              placeholder="Phone (+91 98765 43210)"
+              aria-label="Phone Number"
+              autoComplete="tel"
+              required
+            />
+          </div>
 
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-location">
-                  Country *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <Globe size={17} />
-                  </span>
-                  <select
-                    id="signup-location"
-                    className="luxury-select"
-                    value={form.location}
-                    onChange={(e) => updateField('location', e.target.value)}
-                  >
-                    {COUNTRY_OPTIONS.map((item) => (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="luxury-select-chevron" aria-hidden="true">
-                    <ChevronDown size={16} />
-                  </span>
-                </div>
-              </div>
-
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-phone">
-                  Phone Number *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <Phone size={17} />
-                  </span>
-                  <input
-                    id="signup-phone"
-                    type="tel"
-                    className="luxury-input"
-                    value={form.phone}
-                    onChange={(e) => updateField('phone', e.target.value)}
-                    placeholder="+91 98765 43210"
-                    autoComplete="tel"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="luxury-field">
-                <div className="luxury-label-row">
-                  <label className="luxury-label" htmlFor="signup-password">
-                    Password *
-                  </label>
-                  <span className="luxury-label-hint">(Min. 6 characters)</span>
-                </div>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <Lock size={17} />
-                  </span>
-                  <input
-                    id="signup-password"
-                    type={showPassword ? 'text' : 'password'}
-                    className="luxury-input luxury-input-has-toggle"
-                    value={form.password}
-                    onChange={(e) => updateField('password', e.target.value)}
-                    placeholder="Enter password"
-                    autoComplete="new-password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="luxury-input-toggle"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="luxury-field">
-                <label className="luxury-label" htmlFor="signup-confirm">
-                  Confirm Password *
-                </label>
-                <div className="luxury-input-wrap">
-                  <span className="luxury-input-icon" aria-hidden="true">
-                    <Lock size={17} />
-                  </span>
-                  <input
-                    id="signup-confirm"
-                    type={showConfirm ? 'text' : 'password'}
-                    className="luxury-input luxury-input-has-toggle"
-                    value={form.confirmPassword}
-                    onChange={(e) => updateField('confirmPassword', e.target.value)}
-                    placeholder="Re-enter password"
-                    autoComplete="new-password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="luxury-input-toggle"
-                    onClick={() => setShowConfirm((v) => !v)}
-                    aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                  >
-                    {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="luxury-field full luxury-check-box">
-                <label className="luxury-check-label align-top">
-                  <input
-                    type="checkbox"
-                    checked={form.seedStarterCatalog}
-                    onChange={(e) => updateField('seedStarterCatalog', e.target.checked)}
-                  />
-                  <span>
-                    Pre-populate store with 6 starter retail staples (Rice, Oil, Sugar, Milk, Flour,
-                    Tea) for instant testing.
-                  </span>
-                </label>
-
-                <label className="luxury-check-label align-top">
-                  <input
-                    type="checkbox"
-                    checked={form.acceptTerms}
-                    onChange={(e) => updateField('acceptTerms', e.target.checked)}
-                  />
-                  <span>
-                    I accept DukaanAI Terms &amp; Conditions and confirm bills before saving records.
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <button type="submit" className="luxury-btn-dark" disabled={submitting}>
-              <span>{submitting ? 'Creating Account...' : 'Register & Start Onboarding'}</span>
-              {!submitting && <ArrowRight size={17} />}
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <Lock size={16} />
+            </span>
+            <input
+              id="signup-password"
+              type={showPassword ? 'text' : 'password'}
+              className="login-pill-input signup-pill-input login-pill-has-toggle"
+              value={form.password}
+              onChange={(e) => updateField('password', e.target.value)}
+              placeholder="Password (min 6)"
+              aria-label="Password"
+              autoComplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              className="login-pill-toggle"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
-          </form>
+          </div>
 
-          <p className="luxury-auth-footer-note">
-            Already have a shop account?{' '}
-            <Link to="/login" className="luxury-auth-link">
-              Sign in here
-            </Link>
-          </p>
+          <div className="login-pill-wrap">
+            <span className="login-pill-icon" aria-hidden="true">
+              <Lock size={16} />
+            </span>
+            <input
+              id="signup-confirm"
+              type={showConfirm ? 'text' : 'password'}
+              className="login-pill-input signup-pill-input login-pill-has-toggle"
+              value={form.confirmPassword}
+              onChange={(e) => updateField('confirmPassword', e.target.value)}
+              placeholder="Confirm Password"
+              aria-label="Confirm Password"
+              autoComplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              className="login-pill-toggle"
+              onClick={() => setShowConfirm((v) => !v)}
+              aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+            >
+              {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
         </div>
-      </main>
-    </div>
+
+        <div className="signup-check-group">
+          <label className="signup-check-row">
+            <input
+              type="checkbox"
+              checked={form.seedStarterCatalog}
+              onChange={(e) => updateField('seedStarterCatalog', e.target.checked)}
+            />
+            <span>Add 6 starter staples (Rice, Oil, Sugar, Milk, Flour, Tea)</span>
+          </label>
+
+          <label className="signup-check-row">
+            <input
+              type="checkbox"
+              checked={form.acceptTerms}
+              onChange={(e) => updateField('acceptTerms', e.target.checked)}
+            />
+            <span>I accept the DukaanAI Terms &amp; confirm bills before saving</span>
+          </label>
+        </div>
+
+        <button type="submit" className="login-signin-btn signup-submit-btn" disabled={submitting}>
+          {!submitting && <UserPlus size={17} />}
+          <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
+        </button>
+      </form>
+
+      <p className="login-create-note signup-login-note">
+        Already have an account?{' '}
+        <Link to="/login" className="login-create-link">
+          Sign In
+        </Link>
+      </p>
+    </AuthSplitLayout>
   );
 }

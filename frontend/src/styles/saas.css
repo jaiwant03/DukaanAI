@@ -2467,3 +2467,110 @@
     padding: 24px 16px;
   }
 }
+
+/* ---------- Signup Variant inside Split Auth Shell ---------- */
+.signup-split-card {
+  max-width: 556px;
+  padding: clamp(22px, 2.8vh, 32px) clamp(20px, 3vw, 34px);
+}
+
+.signup-card-header {
+  margin-bottom: 16px;
+}
+
+.signup-card-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+
+.signup-card-wordmark {
+  font-size: 1.38rem;
+}
+
+.signup-card-title {
+  font-size: 1.6rem;
+  margin-top: 8px;
+  margin-bottom: 3px;
+}
+
+.signup-card-form {
+  gap: 12px;
+}
+
+.signup-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 12px;
+}
+
+.signup-pill-input {
+  height: 42px;
+  padding: 0 14px 0 40px;
+  font-size: 0.88rem;
+}
+
+.signup-pill-input.login-pill-has-toggle {
+  padding-right: 40px;
+}
+
+.signup-pill-select {
+  appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.signup-select-arrow {
+  position: absolute;
+  right: 13px;
+  color: #64748b;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.signup-check-group {
+  display: grid;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.signup-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #475569;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.signup-check-row input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  accent-color: #0066ff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.signup-submit-btn {
+  height: 45px;
+  margin-top: 2px;
+}
+
+.signup-login-note {
+  margin-top: 14px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 640px) {
+  .signup-pill-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
