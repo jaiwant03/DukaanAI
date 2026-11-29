@@ -280,7 +280,7 @@ const PLAN_CARDS = [
     desc: 'Ideal for neighborhood kirana shops and single counters replacing manual registers with voice billing.',
     price: '499',
     unit: '/ month',
-    sub: 'Billed monthly • 14-day free trial',
+    sub: 'Billed monthly • Guided store setup',
     cta: 'Choose Starter',
     to: '/signup',
     popular: false,
@@ -397,6 +397,7 @@ export default function LandingPage() {
 
   const [activeNav, setActiveNav] = useState('home');
   const [heroEmail, setHeroEmail] = useState('');
+  const [heroEmailError, setHeroEmailError] = useState('');
   const [activePromptIdx, setActivePromptIdx] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [infoModalKey, setInfoModalKey] = useState(null);
@@ -497,8 +498,14 @@ export default function LandingPage() {
       navigate('/app');
       return;
     }
+    const cleanEmail = heroEmail.trim();
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setHeroEmailError('Please enter a valid email address.');
+      return;
+    }
+    setHeroEmailError('');
     navigate('/signup', {
-      state: heroEmail.trim() ? { prefillEmail: heroEmail.trim() } : undefined,
+      state: cleanEmail ? { prefillEmail: cleanEmail } : undefined,
     });
   };
 
@@ -590,13 +597,16 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <form className="hero-email-form" onSubmit={handleHeroEmailSubmit}>
+            <form className="hero-email-form" onSubmit={handleHeroEmailSubmit} noValidate>
               <Mail size={18} color="#94a3b8" style={{ flexShrink: 0 }} aria-hidden="true" />
               <input
                 type="email"
                 className="hero-email-input"
                 value={heroEmail}
-                onChange={(e) => setHeroEmail(e.target.value)}
+                onChange={(e) => {
+                  setHeroEmail(e.target.value);
+                  if (heroEmailError) setHeroEmailError('');
+                }}
                 placeholder="Enter your email"
                 aria-label="Enter your email to get started"
               />
@@ -606,10 +616,16 @@ export default function LandingPage() {
               </button>
             </form>
 
+            {heroEmailError && (
+              <p className="hero-email-error" role="alert">
+                {heroEmailError}
+              </p>
+            )}
+
             <div className="hero-form-note">
               <span className="hero-trust-chip">
                 <Check size={13} color="#2563eb" strokeWidth={3} />
-                14-day free trial, confirm every bill before saving
+                Voice-powered retail management. Confirm every bill before saving.
               </span>
             </div>
           </div>
@@ -1593,7 +1609,7 @@ export default function LandingPage() {
           </div>
           <div className="next-trust-row">
             <span>
-              <CheckCircle2 size={14} color="#059669" /> 14-day free trial
+              <CheckCircle2 size={14} color="#059669" /> Quick shop setup
             </span>
             <span>
               <CheckCircle2 size={14} color="#059669" /> Starter staples optional

@@ -99,6 +99,18 @@
   padding: 10px 22px !important;
 }
 
+.saas-nav-login-btn {
+  background: #ffffff !important;
+  border: 1.5px solid #2563eb !important;
+  color: #1d4ed8 !important;
+}
+
+.saas-nav-login-btn:hover {
+  background: #eff6ff !important;
+  border-color: #1d4ed8 !important;
+  color: #1e40af !important;
+}
+
 .saas-nav-pill-active {
   border-color: #93c5fd !important;
   background: #eff6ff !important;
@@ -458,9 +470,9 @@
 }
 
 .hero-subtitle {
-  font-size: clamp(1.06rem, 1.24vw, 1.38rem);
+  font-size: clamp(1.06rem, 1.42vw, 1.4rem);
   color: #334155;
-  line-height: 1.62;
+  line-height: 1.58;
   margin-bottom: 26px;
   max-width: min(100%, clamp(520px, 38vw, 720px));
 }
@@ -530,6 +542,13 @@
 
 .hero-email-input::placeholder {
   color: #94a3b8;
+}
+
+.hero-email-error {
+  margin: -4px 0 10px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #dc2626;
 }
 
 .hero-form-note {
@@ -989,6 +1008,72 @@
 
 .showcase-bubble-reply p {
   margin: 0;
+}
+
+.showcase-mini-preview {
+  margin-top: 7px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.showcase-mini-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 800;
+  color: #1e40af;
+  margin-bottom: 4px;
+}
+
+.showcase-mini-confirm-tag {
+  font-size: 0.56rem;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.showcase-mini-preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #0f172a;
+}
+
+.showcase-mini-preview-stock {
+  color: #475569;
+  margin-top: 3px;
+}
+
+.showcase-mini-preview-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.showcase-mini-btn-confirm {
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.58rem;
+}
+
+.showcase-mini-btn-cancel {
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-weight: 700;
+  font-size: 0.58rem;
 }
 
 .showcase-user-dot {

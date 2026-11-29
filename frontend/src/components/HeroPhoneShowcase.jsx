@@ -69,7 +69,7 @@ export default function HeroPhoneShowcase({
           <Trophy size={18} color="#d97706" />
         </span>
         <div>
-          <div className="showcase-trophy-title">Voice-First</div>
+          <div className="showcase-trophy-title">VOICE-FIRST</div>
           <div className="showcase-trophy-sub">
             Smart Retail Assistant
             <br />
@@ -95,9 +95,9 @@ export default function HeroPhoneShowcase({
       </div>
 
       {/* Middle-Left Floating Dark Analytics Card */}
-      <div className="showcase-dark-float" aria-label="Sales margin growth preview">
+      <div className="showcase-dark-float" aria-label="Sample illustrative margin visualization">
         <div className="showcase-dark-left">
-          <div className="showcase-dark-label">Gross Margin</div>
+          <div className="showcase-dark-label">GROSS MARGIN</div>
           <div className="showcase-dark-metric">
             +
             <AnimatedNumber
@@ -109,6 +109,7 @@ export default function HeroPhoneShowcase({
             />
           </div>
           <div className="showcase-dark-sub">
+            Sample:{' '}
             <AnimatedNumber
               value={safeSales}
               startImmediately
@@ -191,7 +192,7 @@ export default function HeroPhoneShowcase({
                 <Sparkles size={12} />
               </span>
               <div className="showcase-bubble-white">
-                Hi, Welcome to DukaanAI. How can I help?
+                Hi! Welcome to DukaanAI. How can I help?
               </div>
               <span className="showcase-user-dot" aria-hidden="true">
                 RK
@@ -205,42 +206,56 @@ export default function HeroPhoneShowcase({
               </span>
               <div className="showcase-bubble-tint">
                 Hi! Log <AnimatedNumber value={5} startImmediately duration={850} /> packets of rice
-                &amp; check low stock status.
+                and check low stock status.
               </div>
             </div>
 
-            {/* Row 3: AI Reply with Numbers & Feedback Icons */}
+            {/* Row 3: AI Reply with Realistic Sales Preview Requiring Confirmation */}
             <div className="showcase-msg-row">
               <span className="showcase-msg-avatar violet" aria-hidden="true">
                 <Sparkles size={12} />
               </span>
               <div className="showcase-bubble-white showcase-bubble-reply">
-                <p>
-                  Sure! Recorded{' '}
-                  <strong>
-                    <AnimatedNumber
-                      value={300}
-                      startImmediately
-                      duration={1150}
-                      formatter={(n) => formatINR(Math.round(n))}
-                    />
-                  </strong>{' '}
-                  sale (profit{' '}
-                  <strong>
-                    <AnimatedNumber
-                      value={75}
-                      startImmediately
-                      duration={1100}
-                      formatter={(n) => formatINR(Math.round(n))}
-                    />
-                  </strong>
-                  ). Rice stock updated from <AnimatedNumber value={50} startImmediately duration={950} />{' '}
-                  to{' '}
-                  <strong>
-                    <AnimatedNumber value={45} startImmediately duration={1050} /> packs
-                  </strong>
-                  . Confirm bill?
-                </p>
+                <p>Sure! I understood your request. Here is your sales preview.</p>
+
+                <div className="showcase-mini-preview" aria-label="Illustrative sales preview">
+                  <div className="showcase-mini-preview-head">
+                    <span>SAMPLE PREVIEW</span>
+                    <span className="showcase-mini-confirm-tag">Confirm required</span>
+                  </div>
+                  <div className="showcase-mini-preview-row">
+                    <span>
+                      5 × Rice ·{' '}
+                      <strong>
+                        <AnimatedNumber
+                          value={300}
+                          startImmediately
+                          duration={1100}
+                          formatter={(n) => formatINR(Math.round(n))}
+                        />
+                      </strong>
+                    </span>
+                    <span style={{ color: '#059669', fontWeight: 700 }}>
+                      +
+                      <AnimatedNumber
+                        value={75}
+                        startImmediately
+                        duration={1100}
+                        formatter={(n) => formatINR(Math.round(n))}
+                      />{' '}
+                      profit
+                    </span>
+                  </div>
+                  <div className="showcase-mini-preview-stock">
+                    Stock preview: <AnimatedNumber value={50} startImmediately duration={950} />{' '}
+                    &rarr; <AnimatedNumber value={45} startImmediately duration={1050} /> packs
+                  </div>
+                  <div className="showcase-mini-preview-actions" aria-hidden="true">
+                    <span className="showcase-mini-btn-confirm">Confirm Sale</span>
+                    <span className="showcase-mini-btn-cancel">Cancel</span>
+                  </div>
+                </div>
+
                 <div className="showcase-feedback-row" aria-hidden="true">
                   <span className="showcase-thumb-btn">
                     <ThumbsUp size={11} />

@@ -87,7 +87,9 @@ export default function PublicNavbar({
             <>
               <Link
                 to="/login"
-                className={`btn btn-secondary btn-pill-sm ${isLoginRoute ? 'saas-nav-pill-active' : ''}`}
+                className={`btn btn-secondary btn-pill-sm saas-nav-login-btn ${
+                  isLoginRoute ? 'saas-nav-pill-active' : ''
+                }`}
               >
                 Login
               </Link>
