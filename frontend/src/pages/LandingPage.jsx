@@ -791,7 +791,8 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">PROTECT EVERY SALE</span>
             <h2 className="prod-story-title">
-              STOP LOSING HOURS TO PAPER REGISTERS AND BILLING ERRORS.
+              STOP LOSING HOURS TO PAPER REGISTERS AND{' '}
+              <span className="heading-blue-gradient">BILLING ERRORS.</span>
             </h2>
             <p className="prod-story-desc">
               Handwritten registers slow down busy evening counters and leave margin errors hidden.
@@ -869,7 +870,10 @@ export default function LandingPage() {
         <div className="prod-feature-container">
           <div className="prod-story-text">
             <span className="prod-story-kicker">NEVER MISS A RESTOCK MOMENT</span>
-            <h2 className="prod-story-title">YOUR NEXT STOCKOUT SHOULDN&apos;T BE A SURPRISE.</h2>
+            <h2 className="prod-story-title">
+              YOUR <span className="heading-blue-gradient">NEXT STOCKOUT</span> SHOULDN&apos;T BE A
+              SURPRISE.
+            </h2>
             <p className="prod-story-desc">
               DukaanAI deducts stock automatically every time a sale is confirmed, tracks minimum
               thresholds across every staple SKU, and warns you the moment inventory runs low.
@@ -957,7 +961,8 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">AUDIT EVERY STOCK CHANGE</span>
             <h2 className="prod-story-title">
-              ALWAYS KNOW WHERE EVERY PACKET AND LITRE WENT.
+              ALWAYS KNOW WHERE EVERY <span className="heading-blue-gradient">PACKET AND LITRE</span>{' '}
+              WENT.
             </h2>
             <p className="prod-story-desc">
               Whenever new inventory arrives or customer bills confirm, DukaanAI writes a clear
@@ -1034,7 +1039,8 @@ export default function LandingPage() {
           <div className="prod-story-text">
             <span className="prod-story-kicker">YOUR SHOP. ONE INTELLIGENT ASSISTANT.</span>
             <h2 className="prod-story-title">
-              STOP SWITCHING NOTEBOOKS TO UNDERSTAND YOUR BUSINESS.
+              STOP SWITCHING NOTEBOOKS TO UNDERSTAND{' '}
+              <span className="heading-blue-gradient">YOUR BUSINESS.</span>
             </h2>
             <p className="prod-story-desc">
               Ask direct questions about your store in plain English. DukaanAI reads your actual
@@ -1113,7 +1119,10 @@ export default function LandingPage() {
         <div className="prod-feature-container">
           <div className="prod-story-text">
             <span className="prod-story-kicker">DECISIONS BACKED BY LIVE DATA</span>
-            <h2 className="prod-story-title">KNOW WHAT&apos;S HAPPENING. KNOW WHAT TO DO NEXT.</h2>
+            <h2 className="prod-story-title">
+              KNOW WHAT&apos;S HAPPENING. KNOW WHAT TO{' '}
+              <span className="heading-blue-gradient">DO NEXT.</span>
+            </h2>
             <p className="prod-story-desc">
               Turn raw daily customer bills into clean financial clarity. Inspect gross revenue,
               purchase costs, realized profit margins, and top-moving staples all on one screen.
@@ -1217,7 +1226,8 @@ export default function LandingPage() {
           <div className="storytelling-header">
             <span className="prod-story-kicker">DUKAANAI IN PRACTICE</span>
             <h2 className="section-heading">
-              BUILT FOR THE REAL CHALLENGES BEHIND EVERY SHOP COUNTER.
+              BUILT FOR THE REAL CHALLENGES BEHIND EVERY{' '}
+              <span className="heading-blue-gradient">SHOP COUNTER.</span>
             </h2>
           </div>
 

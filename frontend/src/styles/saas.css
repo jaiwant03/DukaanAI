@@ -310,6 +310,27 @@
   margin-bottom: 14px;
 }
 
+.heading-blue-gradient,
+.prod-title-purple,
+.pricing-highlight-text {
+  background: linear-gradient(
+    92deg,
+    #4f46e5 0%,
+    #2563eb 34%,
+    #0ea5e9 66%,
+    #6366f1 90%,
+    #818cf8 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.heading-blue-gradient {
+  display: inline;
+}
+
 .section-lead {
   font-size: clamp(1.04rem, 1.24vw, 1.24rem);
   color: #475569;
@@ -1393,10 +1414,6 @@
 
 .prod-title-purple {
   display: block;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #0284c7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .prod-hero-desc {
@@ -3080,7 +3097,7 @@
 
 /* Commercial SaaS Pricing Grid */
 .pricing-highlight-text {
-  color: #4f46e5;
+  display: inline;
 }
 
 .pricing-grid {
