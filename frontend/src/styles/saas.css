@@ -3443,12 +3443,12 @@
 .faq-phone-stage .showcase-phone {
   width: clamp(282px, 22vw, 354px);
   min-height: clamp(555px, 67vh, 675px);
-  margin-left: clamp(56px, 7.5%, 88px);
+  margin-left: clamp(72px, 9%, 108px);
 }
 
 .faq-phone-stage .showcase-dark-float {
-  top: 61%;
-  left: -4px;
+  top: 49%;
+  left: -16px;
 }
 
 .faq-phone-stage .showcase-right-float {
