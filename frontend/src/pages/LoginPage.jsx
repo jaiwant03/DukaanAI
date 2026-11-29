@@ -1,10 +1,28 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles, X } from 'lucide-react';
+import {
+  BarChart3,
+  Box,
+  Eye,
+  EyeOff,
+  Lock,
+  LogIn,
+  Mail,
+  Mic,
+  ShoppingBag,
+  X,
+  Zap,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import AlertBanner from '../components/AlertBanner';
-import PublicNavbar from '../components/PublicNavbar';
+
+const LOGIN_FEATURE_TILES = [
+  { icon: Mic, line1: 'Voice', line2: 'Assistant' },
+  { icon: BarChart3, line1: 'Sales', line2: 'Analytics' },
+  { icon: Box, line1: 'Inventory', line2: 'Management' },
+  { icon: Zap, line1: 'Smart', line2: 'Insights' },
+];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -50,12 +68,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleFillDemoAccount = () => {
-    setEmail('demo@dukaanai.in');
-    setPassword('Demo@1234');
-    setError('');
-  };
-
   const handleForgotSubmit = async (e) => {
     e.preventDefault();
     setForgotError('');
@@ -72,124 +84,206 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="luxury-auth-page">
-      <PublicNavbar />
+    <div className="login-split-shell">
+      {/* Left Showcase Panel */}
+      <section className="login-split-left" aria-label="DukaanAI overview">
+        <div className="login-left-bg" aria-hidden="true" />
+        <div className="login-left-scrim" aria-hidden="true" />
 
-      <main className="luxury-auth-main">
-        <div className="luxury-auth-card">
-          <div className="luxury-auth-header">
-            <span className="luxury-auth-kicker">
-              <Sparkles size={13} />
-              Voice Retail Console
-            </span>
-            <h1 className="luxury-auth-title">Log in to DukaanAI</h1>
-            <p className="luxury-auth-subtitle">
-              Enter your credentials to access your voice-powered shop operations.
+        <div className="login-left-inner">
+          <div>
+            <Link to="/" className="login-brand-link" aria-label="DukaanAI Home">
+              <span className="login-brand-badge" aria-hidden="true">
+                <ShoppingBag size={22} strokeWidth={2.2} />
+              </span>
+              <span className="login-brand-wordmark">
+                Dukaan<span className="login-brand-ai">AI</span>
+              </span>
+            </Link>
+
+            <h1 className="login-left-title">
+              <span>Your Shop.</span>
+              <span>Your Voice.</span>
+              <span>Your Business,</span>
+              <span className="login-simplified-wrap">
+                <span className="login-simplified-word">Simplified.</span>
+                <svg
+                  className="login-simplified-underline"
+                  viewBox="0 0 240 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="loginUnderlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#38bdf8" />
+                      <stop offset="100%" stopColor="#6366f1" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M4 12C62 4 152 3 236 9"
+                    stroke="url(#loginUnderlineGrad)"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </h1>
+
+            <p className="login-left-subtitle">
+              Meet <strong>DukaanAI</strong> – your intelligent business assistant that helps you
+              manage sales, inventory, purchases and profits through simple voice commands.
             </p>
+
+            <div className="login-feature-grid" aria-label="Key capabilities">
+              {LOGIN_FEATURE_TILES.map((tile) => {
+                const Icon = tile.icon;
+                return (
+                  <div key={tile.line1} className="login-feature-tile">
+                    <span className="login-feature-tile-icon" aria-hidden="true">
+                      <Icon size={20} strokeWidth={2} />
+                    </span>
+                    <span className="login-feature-tile-label">
+                      {tile.line1}
+                      <br />
+                      {tile.line2}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="login-script-wrap">
+            <p className="login-script-tagline">Smarter Store. Stronger Business.</p>
+            <svg
+              className="login-script-underline"
+              viewBox="0 0 260 14"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 10C84 3 176 3 256 9"
+                stroke="#38bdf8"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                opacity="0.9"
+              />
+            </svg>
+          </div>
+        </div>
+
+        {/* Organic Flowing Curve Seam */}
+        <svg
+          className="login-wave-divider"
+          viewBox="0 0 120 1000"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M56,0 C14,210 108,430 62,670 C36,810 12,920 38,1000 L120,1000 L120,0 Z" />
+        </svg>
+      </section>
+
+      {/* Right Login Card Panel */}
+      <main className="login-split-right">
+        <div className="login-right-card">
+          <div className="login-card-header">
+            <Link to="/" className="login-card-brand" aria-label="Return to DukaanAI Home">
+              <span className="login-card-badge" aria-hidden="true">
+                <ShoppingBag size={25} strokeWidth={2.2} />
+              </span>
+              <span className="login-card-wordmark">
+                Dukaan<span className="login-card-ai">AI</span>
+              </span>
+            </Link>
+
+            <h2 className="login-card-title">Welcome Back!</h2>
+            <p className="login-card-subtitle">Sign in to continue your smart retail journey</p>
           </div>
 
           <AlertBanner tone="danger" message={error} onDismiss={() => setError('')} />
 
           <form
             onSubmit={handleSubmit}
-            className="luxury-auth-form"
+            className="login-card-form"
             style={{ marginTop: error ? 16 : 0 }}
             noValidate
           >
-            <div className="luxury-field">
-              <label className="luxury-label" htmlFor="login-email">
-                Business Email
-              </label>
-              <div className="luxury-input-wrap">
-                <span className="luxury-input-icon" aria-hidden="true">
-                  <Mail size={17} />
-                </span>
-                <input
-                  id="login-email"
-                  type="email"
-                  className="luxury-input"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="owner@yourshop.in"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="luxury-field">
-              <div className="luxury-label-row">
-                <label className="luxury-label" htmlFor="login-password">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  className="luxury-forgot-link"
-                  onClick={() => {
-                    setForgotEmail(email);
-                    setForgotMessage('');
-                    setForgotError('');
-                    setForgotOpen(true);
-                  }}
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <div className="luxury-input-wrap">
-                <span className="luxury-input-icon" aria-hidden="true">
-                  <Lock size={17} />
-                </span>
-                <input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  className="luxury-input luxury-input-has-toggle"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  required
-                />
-                <button
-                  type="button"
-                  className="luxury-input-toggle"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
-            </div>
-
-            <label className="luxury-check-label">
+            <div className="login-pill-wrap">
+              <span className="login-pill-icon" aria-hidden="true">
+                <Mail size={17} />
+              </span>
               <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
+                id="login-email"
+                type="email"
+                className="login-pill-input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email Address"
+                aria-label="Email Address"
+                autoComplete="email"
+                required
               />
-              <span>Remember this device for 30 days</span>
-            </label>
+            </div>
 
-            <button type="submit" className="luxury-btn-dark" disabled={submitting}>
-              <span>{submitting ? 'Signing In...' : 'Sign In to Console'}</span>
-              {!submitting && <ArrowRight size={17} />}
+            <div className="login-pill-wrap">
+              <span className="login-pill-icon" aria-hidden="true">
+                <Lock size={17} />
+              </span>
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                className="login-pill-input login-pill-has-toggle"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                aria-label="Password"
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="login-pill-toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+
+            <div className="login-meta-row">
+              <label className="login-remember-label">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+                <span>Remember me</span>
+              </label>
+
+              <button
+                type="button"
+                className="login-forgot-btn"
+                onClick={() => {
+                  setForgotEmail(email);
+                  setForgotMessage('');
+                  setForgotError('');
+                  setForgotOpen(true);
+                }}
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            <button type="submit" className="login-signin-btn" disabled={submitting}>
+              {!submitting && <LogIn size={17} />}
+              <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
             </button>
           </form>
 
-          <div className="auth-divider">or preview with sample store</div>
-
-          <button
-            type="button"
-            className="luxury-btn-secondary"
-            onClick={handleFillDemoAccount}
-          >
-            <Sparkles size={15} color="#0284c7" />
-            <span>Fill Demo Retail Store Account</span>
-          </button>
-
-          <p className="luxury-auth-footer-note">
-            Don&apos;t have an account yet?{' '}
-            <Link to="/signup" className="luxury-auth-link">
-              Register here
+          <p className="login-create-note">
+            Don&apos;t have an account?{' '}
+            <Link to="/signup" className="login-create-link">
+              Create Account
             </Link>
           </p>
         </div>
@@ -211,7 +305,7 @@ export default function LoginPage() {
                 marginBottom: 10,
               }}
             >
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Password Recovery</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Password Recovery</h3>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
