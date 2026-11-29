@@ -3443,6 +3443,17 @@
 .faq-phone-stage .showcase-phone {
   width: clamp(282px, 22vw, 354px);
   min-height: clamp(555px, 67vh, 675px);
+  margin-left: clamp(56px, 7.5%, 88px);
+}
+
+.faq-phone-stage .showcase-dark-float {
+  top: 61%;
+  left: -4px;
+}
+
+.faq-phone-stage .showcase-right-float {
+  top: 53%;
+  right: -6px;
 }
 
 .faq-phone-chat-only {
@@ -3871,6 +3882,7 @@
     width: 100%;
     max-width: 348px;
     min-height: 485px;
+    margin-left: 0;
   }
 
   .faq-list-header {
