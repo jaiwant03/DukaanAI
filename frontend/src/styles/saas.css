@@ -3269,7 +3269,7 @@
 .plan-desc {
   font-size: clamp(0.88rem, 0.96vw, 0.97rem);
   color: #475569;
-  min-height: 46px;
+  min-height: 68px;
   margin-bottom: 18px;
   line-height: 1.55;
 }
@@ -3612,6 +3612,10 @@
     margin: 0;
     padding: 30px 26px;
     transform: none;
+  }
+
+  .plan-desc {
+    min-height: auto;
   }
 
   .ref-footer-top {
