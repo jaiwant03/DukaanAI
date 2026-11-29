@@ -64,11 +64,11 @@ docker compose up --build
 
 ## Demonstration Workflow (Quick Verification)
 
-1. Open [http://localhost:3000](http://localhost:3000).
-2. Observe **Demo Retail Store** KPIs, sample inventory (`Rice packet: 50`, `Cooking oil (1 litre): 30`), and empty initial sales history.
-3. Click the **Microphone** button (or type in the text command bar) and enter:
+1. Open [http://localhost:3000](http://localhost:3000) to view the **DukaanAI SaaS Landing Page**.
+2. Click **Get Started** (`/signup`) to register a new shop account (optionally pre-populated with 6 starter retail staples) OR click **Login** (`/login`) and click **Fill Demo Retail Store Account** (`demo@dukaanai.in` / `Demo@1234`).
+3. Inside the protected **DukaanAI Chatbot** (`/app`), click the **Microphone** button (or type in the message bar) and enter:
    `I sold 5 packets of rice and 3 litres of cooking oil.`
-4. Verify **YOUR SALE SUMMARY** preview:
+4. Verify the inline **YOUR SALE SUMMARY** preview:
    - Rice packet: `5 × ₹60 = ₹300` (Cost: `₹225`)
    - Cooking oil (1 litre): `3 × ₹150 = ₹450` (Cost: `₹375`)
    - Total Revenue: `₹750` | Total Cost: `₹600` | Gross Profit: `₹150`
@@ -78,7 +78,7 @@ docker compose up --build
    - Spoken confirmation announces ₹750 total, 45 rice packets left, and 27 litres of cooking oil left.
    - **Rice packet** stock updates to `45 packets`, **Cooking oil (1 litre)** updates to `27 litres`.
    - **Today's Revenue** updates to `₹750`, **Number of Sales** to `1`, and **Gross Profit** to `₹150`.
-   - The transaction appears in **Sales History** and **Inventory → Movement Log**.
+   - The transaction appears in **Sales History**, **Inventory → Movement Log**, and persistent **Recent Conversations**.
 7. Ask a business question via voice or text:
    - `"What are my total sales today?"`
    - `"How much rice stock is remaining?"`
