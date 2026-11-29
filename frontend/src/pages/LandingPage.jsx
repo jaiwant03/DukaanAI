@@ -9,7 +9,6 @@ import {
   Calculator,
   Check,
   CheckCircle2,
-  ChevronDown,
   Cpu,
   Database,
   ExternalLink,
@@ -18,6 +17,7 @@ import {
   Mail,
   Mic,
   Package,
+  Plus,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -1606,31 +1606,51 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="faq-accordion">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaqIndex === idx;
-            return (
-              <div key={item.q} className={`faq-item ${isOpen ? 'active' : ''}`}>
-                <button
-                  type="button"
-                  className="faq-question"
-                  onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                  aria-expanded={isOpen}
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    size={18}
-                    style={{
-                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.18s ease',
-                      flexShrink: 0,
-                    }}
-                  />
-                </button>
-                {isOpen && <div className="faq-answer">{item.a}</div>}
-              </div>
-            );
-          })}
+        <div className="faq-split-layout">
+          <div className="faq-phone-col">
+            <HeroPhoneShowcase
+              faqItem={FAQS[openFaqIndex >= 0 ? openFaqIndex : 0]}
+              faqIndex={openFaqIndex >= 0 ? openFaqIndex : 0}
+              totalFaqs={FAQS.length}
+            />
+          </div>
+
+          <div className="faq-questions-col">
+            <div className="faq-list-header">
+              <span className="faq-list-pill">
+                <Sparkles size={13} color="#2563eb" />
+                <span>Click any + question to preview answer inside mobile UI</span>
+              </span>
+              <span className="faq-list-count">
+                {String((openFaqIndex >= 0 ? openFaqIndex : 0) + 1).padStart(2, '0')} /{' '}
+                {String(FAQS.length).padStart(2, '0')}
+              </span>
+            </div>
+
+            <div className="faq-accordion" aria-label="Frequently Asked Questions">
+              {FAQS.map((item, idx) => {
+                const isActive = (openFaqIndex >= 0 ? openFaqIndex : 0) === idx;
+                return (
+                  <div key={item.q} className={`faq-item ${isActive ? 'active' : ''}`}>
+                    <button
+                      type="button"
+                      className="faq-question"
+                      onClick={() => setOpenFaqIndex(idx)}
+                      aria-pressed={isActive}
+                    >
+                      <span className="faq-question-main">
+                        <span className="faq-q-index">{String(idx + 1).padStart(2, '0')}</span>
+                        <span className="faq-q-text">{item.q}</span>
+                      </span>
+                      <span className="faq-plus-btn" aria-hidden="true">
+                        <Plus size={16} strokeWidth={2.6} />
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
