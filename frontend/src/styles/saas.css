@@ -1309,9 +1309,20 @@
   .showcase-right-float {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    padding: 12px 14px;
     text-align: left;
     justify-content: center;
+  }
+
+  .showcase-right-val,
+  .showcase-right-sub {
+    white-space: nowrap;
+  }
+
+  .showcase-right-val {
+    font-size: 1rem;
+    margin-top: 0;
   }
 
   .showcase-phone {
