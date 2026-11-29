@@ -1565,7 +1565,7 @@ export default function LandingPage() {
         <div className="section-center-header">
           <span className="section-kicker">Frequently Asked Questions</span>
           <h2 className="section-heading">
-            Everything You Need
+            Everything <span className="heading-blue-gradient">You Need</span>
             <br />
             To Know
           </h2>
@@ -1610,7 +1610,7 @@ export default function LandingPage() {
           <h2 className="section-heading">
             Your Business Deserves a
             <br />
-            Smarter Way to Grow
+            <span className="heading-blue-gradient">Smarter Way</span> to Grow
           </h2>
           <p className="section-lead">
             Start managing your shop sales, inventory alerts, and real daily profit with natural
