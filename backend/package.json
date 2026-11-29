@@ -1,0 +1,28 @@
+{
+  "name": "dukaanai-backend",
+  "version": "1.0.0",
+  "description": "DukaanAI Voice-First Smart Retail Business Assistant Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seedDemoData.js",
+    "test": "node --test tests/commandParser.test.js tests/salesCalculator.test.js",
+    "test:all": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "dukaanai",
+    "retail",
+    "voice-assistant",
+    "mern",
+    "hackathon"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0"
+  }
+}
