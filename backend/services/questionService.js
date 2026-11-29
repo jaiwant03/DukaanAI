@@ -8,8 +8,8 @@ function getTodayStart() {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 }
 
-async function answerBusinessQuestion(parsedQuestion) {
-  const business = await getPrimaryBusiness();
+async function answerBusinessQuestion(parsedQuestion, { businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const questionType = parsedQuestion.questionType;
 
   if (questionType === 'TODAY_SALES') {

@@ -200,8 +200,8 @@ function buildDataDrivenInsights({ allSales, todaySales, topProducts, serialized
   return insights;
 }
 
-async function getSalesAnalytics({ days = 7 } = {}) {
-  const business = await getPrimaryBusiness();
+async function getSalesAnalytics({ days = 7, businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const safeDays = Math.min(Math.max(Number(days) || 7, 1), 90);
   const start = new Date();
   start.setDate(start.getDate() - (safeDays - 1));
@@ -247,8 +247,8 @@ async function getSalesAnalytics({ days = 7 } = {}) {
   };
 }
 
-async function getProductAnalytics() {
-  const business = await getPrimaryBusiness();
+async function getProductAnalytics({ businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const [sales, products] = await Promise.all([
     Sale.find({ businessId: business._id }).lean(),
     Product.find({ businessId: business._id }).lean(),
