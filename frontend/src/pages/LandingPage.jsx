@@ -1341,9 +1341,11 @@ export default function LandingPage() {
           <div className="section-center-header">
             <span className="section-kicker">Architecture &amp; Flow</span>
             <h2 className="section-heading">
-              Voice Makes It <span className="heading-blue-gradient">Effortless.</span>
+              <span className="heading-blue-gradient">Voice</span> Makes It{' '}
+              <span className="heading-blue-gradient">Effortless.</span>
               <br />
-              Confirmation Makes It <span className="heading-blue-gradient">Accurate.</span>
+              <span className="heading-blue-gradient">Confirmation</span> Makes It{' '}
+              <span className="heading-blue-gradient">Accurate.</span>
             </h2>
             <p className="section-lead">
               Every spoken transaction flows through a verified deterministic pipeline before any
