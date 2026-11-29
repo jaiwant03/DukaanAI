@@ -7,6 +7,7 @@ const previewSale = asyncHandler(async (req, res) => {
     items,
     spokenCommand,
     inputSource,
+    businessId: req.auth.businessId,
   });
 
   res.json({
@@ -22,6 +23,7 @@ const confirmSale = asyncHandler(async (req, res) => {
     idempotencyKey: idempotencyKey || previewToken,
     spokenCommand,
     inputSource,
+    businessId: req.auth.businessId,
   });
 
   res.status(201).json({
@@ -33,7 +35,13 @@ const confirmSale = asyncHandler(async (req, res) => {
 
 const getSales = asyncHandler(async (req, res) => {
   const { search = '', startDate = '', endDate = '', limit = 100 } = req.query;
-  const sales = await saleService.listSales({ search, startDate, endDate, limit });
+  const sales = await saleService.listSales({
+    search,
+    startDate,
+    endDate,
+    limit,
+    businessId: req.auth.businessId,
+  });
   res.json({
     success: true,
     data: sales,
@@ -41,7 +49,9 @@ const getSales = asyncHandler(async (req, res) => {
 });
 
 const getSaleById = asyncHandler(async (req, res) => {
-  const sale = await saleService.getSaleById(req.params.id);
+  const sale = await saleService.getSaleById(req.params.id, {
+    businessId: req.auth.businessId,
+  });
   res.json({
     success: true,
     data: sale,

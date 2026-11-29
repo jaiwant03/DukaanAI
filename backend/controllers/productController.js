@@ -6,12 +6,15 @@ const getProducts = asyncHandler(async (req, res) => {
   const products = await inventoryService.listProducts({
     search,
     lowStockOnly: lowStock === 'true',
+    businessId: req.auth.businessId,
   });
   res.json({ success: true, data: products });
 });
 
 const createProduct = asyncHandler(async (req, res) => {
-  const product = await inventoryService.createProduct(req.body);
+  const product = await inventoryService.createProduct(req.body, {
+    businessId: req.auth.businessId,
+  });
   res.status(201).json({
     success: true,
     message: `Product "${product.productName}" added to inventory.`,
@@ -20,7 +23,9 @@ const createProduct = asyncHandler(async (req, res) => {
 });
 
 const updateProduct = asyncHandler(async (req, res) => {
-  const product = await inventoryService.updateProduct(req.params.id, req.body);
+  const product = await inventoryService.updateProduct(req.params.id, req.body, {
+    businessId: req.auth.businessId,
+  });
   res.json({
     success: true,
     message: `Product "${product.productName}" updated.`,
@@ -29,7 +34,9 @@ const updateProduct = asyncHandler(async (req, res) => {
 });
 
 const deleteProduct = asyncHandler(async (req, res) => {
-  const product = await inventoryService.deleteProduct(req.params.id);
+  const product = await inventoryService.deleteProduct(req.params.id, {
+    businessId: req.auth.businessId,
+  });
   res.json({
     success: true,
     message: `Product "${product.productName}" deleted.`,
