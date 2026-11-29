@@ -370,24 +370,26 @@ export default function LandingPage() {
             </span>
 
             <h1 className="hero-title">
-              Your Shop. Your Voice.
-              <br />
-              Your Business,{' '}
-              <span className="hero-highlight-word">
-                Simplified.
-                <svg
-                  className="hero-underline-svg"
-                  viewBox="0 0 220 14"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 10.5C58 3.5 148 2.5 217 8.5"
-                    stroke="#3B82F6"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              <span className="hero-line hero-line-1">Your Shop. Your Voice.</span>
+              <span className="hero-line hero-line-2">Your Business,</span>
+              <span className="hero-line hero-line-3">
+                <span className="hero-highlight-word">
+                  Simplified.
+                  <svg
+                    className="hero-underline-svg"
+                    viewBox="0 0 220 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      className="hero-underline-path"
+                      d="M3 10.5C58 3.5 148 2.5 217 8.5"
+                      stroke="#3B82F6"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </span>
             </h1>
 
