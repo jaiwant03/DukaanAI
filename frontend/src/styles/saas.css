@@ -3318,8 +3318,8 @@
   align-items: baseline;
   gap: 3px;
   font-size: clamp(2.5rem, 3vw, 3.15rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   color: #0f172a;
   line-height: 1;
@@ -3328,7 +3328,7 @@
 .plan-currency {
   color: #2563eb;
   font-size: 0.78em;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .plan-unit {
