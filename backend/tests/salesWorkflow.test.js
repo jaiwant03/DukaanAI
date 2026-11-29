@@ -16,8 +16,8 @@ let baseUrl;
 
 async function apiRequest(path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
   });
   const json = await response.json();
   return { status: response.status, body: json };
