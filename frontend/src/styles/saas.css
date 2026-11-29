@@ -1332,6 +1332,12 @@
     margin-left: 0;
     transform: none;
   }
+
+  .faq-phone-stage .showcase-phone {
+    width: 100%;
+    max-width: 348px;
+    min-height: 465px;
+  }
 }
 
 /* ---------- Landing Keyframes ---------- */
@@ -3435,13 +3441,48 @@
 }
 
 .faq-phone-stage {
-  max-width: clamp(440px, 40vw, 620px);
-  min-height: clamp(470px, 59vh, 610px);
-  padding: 20px 18px 22px;
+  max-width: clamp(460px, 42vw, 640px);
+  min-height: clamp(575px, 69vh, 700px);
+  padding: 24px 18px 26px;
 }
 
-.faq-phone-chat-animate {
+.faq-phone-stage .showcase-phone {
+  width: clamp(282px, 22vw, 354px);
+  min-height: clamp(555px, 67vh, 675px);
+}
+
+.faq-phone-chat-only {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 13px 14px;
+  background: radial-gradient(circle at 50% 0%, rgba(239, 246, 255, 0.72), transparent 60%);
+}
+
+.faq-phone-answer-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   animation: faqChatIn 0.25s ease-out;
+}
+
+.faq-phone-status-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.faq-phone-reply-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  margin-right: auto;
+}
+
+.faq-phone-answer-card {
+  padding: 13px 14px;
+  border-radius: 16px;
+  border-color: #dbeafe;
+  box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.14);
 }
 
 @keyframes faqChatIn {
@@ -3456,12 +3497,42 @@
 }
 
 .faq-phone-answer-text {
-  line-height: 1.48;
-  color: #1e293b;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  font-weight: 500;
+  color: #0f172a;
+  min-height: 88px;
+}
+
+.faq-typing-cursor {
+  display: inline-block;
+  width: 2.2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2563eb 0%, #0ea5e9 100%);
+  animation: faqCursorBlink 0.72s step-end infinite;
+}
+
+@keyframes faqCursorBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.faq-phone-bottom-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .faq-phone-meta-box {
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .faq-questions-col {

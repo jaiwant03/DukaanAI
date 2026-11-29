@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   Mic,
   Package,
@@ -31,6 +31,66 @@ export default function HeroPhoneShowcase({
   const planeMainId = `showcasePlaneMain-${uid}`;
   const planeFoldId = `showcasePlaneFold-${uid}`;
   const isFaqMode = Boolean(faqItem);
+  const fullAnswer = faqItem?.a || '';
+
+  const stageRef = useRef(null);
+  const [hasEnteredFaq, setHasEnteredFaq] = useState(false);
+  const [typedCount, setTypedCount] = useState(0);
+
+  useEffect(() => {
+    if (!isFaqMode) return undefined;
+    const node = stageRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setHasEnteredFaq(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasEnteredFaq(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isFaqMode]);
+
+  useEffect(() => {
+    if (!isFaqMode || !fullAnswer) {
+      setTypedCount(0);
+      return undefined;
+    }
+
+    if (!hasEnteredFaq) {
+      setTypedCount(0);
+      return undefined;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setTypedCount(fullAnswer.length);
+      return undefined;
+    }
+
+    setTypedCount(0);
+    let current = 0;
+    const timer = setInterval(() => {
+      current = Math.min(fullAnswer.length, current + 3);
+      setTypedCount(current);
+      if (current >= fullAnswer.length) {
+        clearInterval(timer);
+      }
+    }, 18);
+
+    return () => clearInterval(timer);
+  }, [isFaqMode, faqIndex, fullAnswer, hasEnteredFaq]);
+
+  const displayedAnswer = isFaqMode ? fullAnswer.slice(0, typedCount) : '';
+  const isTypingFaq = isFaqMode && hasEnteredFaq && typedCount < fullAnswer.length;
 
   const safeSales = Number(salesValue) || 0;
   const safeProfit = Number(profitValue) || 0;
@@ -38,7 +98,7 @@ export default function HeroPhoneShowcase({
     safeSales > 0 ? Number(((safeProfit / safeSales) * 100).toFixed(1)) : 20.0;
 
   return (
-    <div className={`hero-phone-stage ${isFaqMode ? 'faq-phone-stage' : ''}`.trim()}>
+    <div ref={stageRef} className={`hero-phone-stage ${isFaqMode ? 'faq-phone-stage' : ''}`.trim()}>
       {/* Blue & Violet Decorative Paper-Plane Element Behind Top-Right */}
       <svg
         className="showcase-rising-arrow"
@@ -234,54 +294,45 @@ export default function HeroPhoneShowcase({
 
           {/* Conversation Stream */}
           {isFaqMode ? (
-            <div key={faqIndex} className="showcase-phone-chat faq-phone-chat-animate">
-              {/* Greeting Row */}
-              <div className="showcase-msg-row">
-                <span className="showcase-msg-avatar violet" aria-hidden="true">
-                  <Sparkles size={12} />
-                </span>
-                <div className="showcase-bubble-white">
-                  Hi! Tap any <strong>+</strong> question on the right to read the live answer here.
+            <div key={faqIndex} className="showcase-phone-chat faq-phone-chat-only">
+              <div className="faq-phone-answer-stage">
+                <div className="faq-phone-status-chip">
+                  <span className="showcase-msg-avatar violet" aria-hidden="true">
+                    <Sparkles size={12} />
+                  </span>
+                  <span className="faq-phone-reply-label">DukaanAI Answer</span>
+                  <span className="showcase-mini-confirm-tag">
+                    {isTypingFaq ? 'Typing...' : `FAQ #${String(faqIndex + 1).padStart(2, '0')}`}
+                  </span>
                 </div>
-                <span className="showcase-user-dot" aria-hidden="true">
-                  RK
-                </span>
+
+                <div className="showcase-bubble-white showcase-bubble-reply faq-phone-answer-card">
+                  <p className="faq-phone-answer-text" aria-live="polite">
+                    {displayedAnswer}
+                    {isTypingFaq && <span className="faq-typing-cursor" aria-hidden="true" />}
+                  </p>
+                </div>
               </div>
 
-              {/* Selected Question Bubble */}
-              <div className="showcase-msg-row">
-                <span className="showcase-msg-avatar sky" aria-hidden="true">
-                  <Mic size={12} />
-                </span>
-                <div className="showcase-bubble-tint">{faqItem.q}</div>
-              </div>
-
-              {/* Answer Bubble Inside Mobile Screen */}
-              <div className="showcase-msg-row">
-                <span className="showcase-msg-avatar violet" aria-hidden="true">
-                  <Sparkles size={12} />
-                </span>
-                <div className="showcase-bubble-white showcase-bubble-reply">
-                  <p className="faq-phone-answer-text">{faqItem.a}</p>
-
-                  <div className="showcase-mini-preview faq-phone-meta-box">
-                    <div className="showcase-mini-preview-head">
-                      <span>FAQ #{String(faqIndex + 1).padStart(2, '0')}</span>
-                      <span className="showcase-mini-confirm-tag">Verified Reply</span>
-                    </div>
-                    <div className="showcase-mini-preview-stock">
-                      DukaanAI Voice &amp; Ledger Guide
-                    </div>
+              <div className="faq-phone-bottom-meta">
+                <div className="showcase-mini-preview faq-phone-meta-box">
+                  <div className="showcase-mini-preview-head">
+                    <span>LIVE REPLY PREVIEW</span>
+                    <span className="showcase-mini-confirm-tag">Verified</span>
                   </div>
-
-                  <div className="showcase-feedback-row" aria-hidden="true">
-                    <span className="showcase-thumb-btn">
-                      <ThumbsUp size={11} />
-                    </span>
-                    <span className="showcase-thumb-btn">
-                      <ThumbsDown size={11} />
-                    </span>
+                  <div className="showcase-mini-preview-stock">
+                    {String(faqIndex + 1).padStart(2, '0')} of {String(totalFaqs).padStart(2, '0')}{' '}
+                    · Voice &amp; Store Operations
                   </div>
+                </div>
+
+                <div className="showcase-feedback-row" aria-hidden="true">
+                  <span className="showcase-thumb-btn">
+                    <ThumbsUp size={11} />
+                  </span>
+                  <span className="showcase-thumb-btn">
+                    <ThumbsDown size={11} />
+                  </span>
                 </div>
               </div>
             </div>
