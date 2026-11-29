@@ -18,16 +18,18 @@ function serializeProduct(productDoc) {
   };
 }
 
-async function getPrimaryBusiness() {
-  const business = await Business.findOne().sort({ createdAt: 1 });
+async function getPrimaryBusiness(businessId = null) {
+  const business = businessId
+    ? await Business.findById(businessId)
+    : await Business.findOne().sort({ createdAt: 1 });
   if (!business) {
     throw new AppError('Business record has not been initialized.', 500, 'BUSINESS_NOT_INITIALIZED');
   }
   return business;
 }
 
-async function listProducts({ search = '', lowStockOnly = false } = {}) {
-  const business = await getPrimaryBusiness();
+async function listProducts({ search = '', lowStockOnly = false, businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const filter = { businessId: business._id };
 
   if (search && search.trim()) {
@@ -48,8 +50,8 @@ async function listProducts({ search = '', lowStockOnly = false } = {}) {
   return serialized;
 }
 
-async function createProduct(payload) {
-  const business = await getPrimaryBusiness();
+async function createProduct(payload, { businessId = null } = {}) {
+  const business = await getPrimaryBusiness(businessId);
   const sellingPrice = Number(payload.sellingPrice);
   const purchaseCost = Number(payload.purchaseCost);
   const availableStock = Number(payload.availableStock ?? 0);
@@ -95,8 +97,10 @@ async function createProduct(payload) {
   return serializeProduct(product);
 }
 
-async function updateProduct(productId, payload) {
-  const existing = await Product.findById(productId);
+async function updateProduct(productId, payload, { businessId = null } = {}) {
+  const filter = { _id: productId };
+  if (businessId) filter.businessId = businessId;
+  const existing = await Product.findOne(filter);
   if (!existing) {
     throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
   }
