@@ -6061,6 +6061,28 @@
     height: 70px;
   }
 
+  .voice-dock-shell {
+    padding: 8px 14px 10px;
+  }
+
+  .chat-quick-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 6px;
+    padding-bottom: 2px;
+  }
+
+  .chat-quick-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chat-quick-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   .suggested-prompts-grid {
     grid-template-columns: 1fr;
   }
