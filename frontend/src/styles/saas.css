@@ -5258,9 +5258,9 @@
 .voice-hero-console {
   width: 100%;
   max-width: 650px;
-  margin: 18px auto 0;
-  padding: 26px 24px 20px;
-  border-radius: 28px;
+  margin: 14px auto 0;
+  padding: 20px 24px 16px;
+  border-radius: 26px;
   position: relative;
   overflow: hidden;
   background: linear-gradient(168deg, rgba(255, 255, 255, 0.98) 0%, #f8fbff 55%, #eff6ff 100%);
@@ -5712,6 +5712,7 @@
   background: linear-gradient(180deg, rgba(248, 251, 255, 0.95) 0%, rgba(255, 255, 255, 0.98) 100%);
   border-top: 1px solid rgba(191, 219, 254, 0.72);
   box-shadow: 0 -10px 30px -16px rgba(37, 99, 235, 0.14);
+  padding: 10px 22px 10px;
 }
 
 .chat-composer-inner {
@@ -5723,9 +5724,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .chat-quick-pill {

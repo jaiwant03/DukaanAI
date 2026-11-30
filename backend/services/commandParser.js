@@ -459,14 +459,22 @@ function parseCommand(rawText, products = []) {
   const lowerNorm = normalizeText(text);
 
   // 1. Confirmation / cancellation intents (useful for voice confirmation)
-  if (/^(yes|confirm|confirm sale|confirm it|save sale|record sale|ok|okay|proceed|save it|haan|ha|aama)$/i.test(lowerNorm)) {
+  if (
+    /^(?:(?:yes|yeah|yep|ok|okay|haan|ha|aama|please|sure)\s+)?(?:confirm(?:\s+(?:the\s+)?sale|\s+it|\s+please)?|save(?:\s+(?:the\s+)?sale|\s+it)?|record(?:\s+(?:the\s+)?sale|\s+it)?|proceed|yes|yeah|yep|ok|okay|haan|ha|aama)(?:\s+(?:please|thanks|thank you))?$/i.test(
+      lowerNorm
+    )
+  ) {
     return {
       status: 'CONTROL',
       intent: 'CONFIRM_SALE',
       originalText: text,
     };
   }
-  if (/^(no|cancel|cancel sale|discard|stop|abort|nahi|vendam)$/i.test(lowerNorm)) {
+  if (
+    /^(?:(?:no|nope|nahi|vendam|please)\s+)?(?:cancel(?:\s+(?:the\s+)?sale|\s+it|\s+please)?|discard(?:\s+it)?|stop|abort|no|nope|nahi|vendam)(?:\s+(?:please|thanks|thank you))?$/i.test(
+      lowerNorm
+    )
+  ) {
     return {
       status: 'CONTROL',
       intent: 'CANCEL_SALE',
