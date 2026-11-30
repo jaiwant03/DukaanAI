@@ -105,5 +105,8 @@ test('classifies supported business questions accurately', () => {
 test('recognizes voice confirmation and cancellation phrases', () => {
   assert.equal(parseCommand('confirm sale', MOCK_PRODUCTS).intent, 'CONFIRM_SALE');
   assert.equal(parseCommand('yes', MOCK_PRODUCTS).intent, 'CONFIRM_SALE');
+  assert.equal(parseCommand('Yes, confirm', MOCK_PRODUCTS).intent, 'CONFIRM_SALE');
+  assert.equal(parseCommand('yes confirm sale', MOCK_PRODUCTS).intent, 'CONFIRM_SALE');
   assert.equal(parseCommand('cancel', MOCK_PRODUCTS).intent, 'CANCEL_SALE');
+  assert.equal(parseCommand('no, cancel', MOCK_PRODUCTS).intent, 'CANCEL_SALE');
 });
