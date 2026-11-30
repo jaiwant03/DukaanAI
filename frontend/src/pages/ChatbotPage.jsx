@@ -32,10 +32,10 @@ import AlertBanner from '../components/AlertBanner';
 const SUGGESTED_PROMPTS = [
   {
     label: "Record today's sales",
-    subtitle: 'Log multi-item customer bills via voice or text',
+    subtitle: 'Tap to speak customer bills directly by voice',
     icon: Mic,
     tone: 'blue',
-    mode: 'guide',
+    mode: 'voice',
   },
   {
     label: 'Check my inventory',
@@ -73,11 +73,85 @@ const SUGGESTED_PROMPTS = [
 
 const QUICK_SALE_SAMPLE = 'I sold 5 packets of rice and 3 litres of cooking oil.';
 
+const VOICE_LANGUAGE_LABELS = {
+  'en-IN': 'English (IN)',
+  'hi-IN': 'Hindi (हिन्दी)',
+  'ta-IN': 'Tamil (தமிழ்)',
+};
+
 function makeLocalId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
   return `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+/**
+ * Shared alert and optional collapsed keyboard fallback controls used by both
+ * the centered welcome voice stage and the active conversation voice dock.
+ */
+function VoiceFeedbackAndFallback({
+  speechError,
+  composerError,
+  onClearSpeechError,
+  onClearComposerError,
+  showKeyboard,
+  onToggleKeyboard,
+  inputText,
+  onInputChange,
+  onSubmit,
+  isBusy,
+  compact = false,
+}) {
+  return (
+    <div className={`voice-fallback-stack ${compact ? 'compact' : ''}`}>
+      <AlertBanner tone="warning" message={speechError} onDismiss={onClearSpeechError} />
+      <AlertBanner tone="danger" message={composerError} onDismiss={onClearComposerError} />
+
+      {showKeyboard ? (
+        <form className="chat-input-bar voice-kbd-form" onSubmit={onSubmit}>
+          <input
+            type="text"
+            className="chat-text-input"
+            value={inputText}
+            onChange={(e) => onInputChange(e.target.value)}
+            placeholder='Fallback: enter a command (e.g. "I sold 5 packets of rice")...'
+            aria-label="Fallback text command"
+            disabled={isBusy}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary btn-sm composer-send-btn"
+            disabled={isBusy || !inputText.trim()}
+            aria-label="Send command"
+          >
+            <Send size={15} />
+            Send
+          </button>
+          <button
+            type="button"
+            className="voice-kbd-close-btn"
+            onClick={() => onToggleKeyboard(false)}
+            aria-label="Hide keyboard input"
+            title="Return to Voice-only mode"
+          >
+            <X size={15} />
+          </button>
+        </form>
+      ) : (
+        <div className="voice-kbd-toggle-row">
+          <button
+            type="button"
+            className="voice-kbd-toggle-btn"
+            onClick={() => onToggleKeyboard(true)}
+          >
+            <Keyboard size={13} />
+            <span>Type instead (fallback)</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function ChatbotPage() {
@@ -98,6 +172,8 @@ export default function ChatbotPage() {
 
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [lastHeardSpeech, setLastHeardSpeech] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isConfirmingId, setIsConfirmingId] = useState(null);
   const [loadingThread, setLoadingThread] = useState(false);
@@ -413,48 +489,6 @@ export default function ChatbotPage() {
     ]
   );
 
-  const handleSuggestedPrompt = async (prompt) => {
-    if (prompt.mode === 'guide') {
-      const convId = await ensureConversationExists();
-      const userMsg = {
-        id: makeLocalId(),
-        role: 'user',
-        content: prompt.label,
-        type: 'text',
-        timestamp: new Date().toISOString(),
-      };
-      const guideMsg = {
-        id: makeLocalId(),
-        role: 'assistant',
-        content:
-          'Sure! Click the microphone or type what you sold — for example: "I sold 5 packets of rice and 3 litres of cooking oil."',
-        type: 'text',
-        timestamp: new Date().toISOString(),
-      };
-      await persistMessages(convId, [userMsg, guideMsg]);
-      setInputText(QUICK_SALE_SAMPLE);
-      speakIfEnabled('Sure! Tell me what you sold, for example 5 packets of rice and 3 litres of cooking oil.');
-      return;
-    }
-
-    sendCommandToAssistant(prompt.command, 'text');
-  };
-
-  const handleClearConversation = async () => {
-    if (!activeConversationId) {
-      setMessages([]);
-      return;
-    }
-    try {
-      await api.clearConversation(activeConversationId);
-      setMessages([]);
-      await refreshConversations();
-      showToast('Conversation cleared.');
-    } catch (err) {
-      setComposerError(err.message || 'Unable to clear conversation.');
-    }
-  };
-
   const {
     isSupported: speechSupported,
     isListening,
@@ -467,9 +501,56 @@ export default function ChatbotPage() {
   } = useSpeechRecognition({
     language,
     onFinalResult: (spoken) => {
+      setLastHeardSpeech(spoken);
       sendCommandToAssistant(spoken, 'voice');
     },
   });
+
+  const handleVoiceToggle = useCallback(() => {
+    if (isTyping) return;
+    setComposerError('');
+    clearSpeechError();
+    if (isListening) {
+      stopListening();
+    } else {
+      setLastHeardSpeech('');
+      stopSpeaking();
+      startListening();
+    }
+  }, [clearSpeechError, isListening, isTyping, startListening, stopListening, stopSpeaking]);
+
+  const handleSuggestedPrompt = async (prompt) => {
+    if (prompt.mode === 'voice') {
+      if (speechSupported) {
+        if (!isListening) {
+          handleVoiceToggle();
+        }
+        return;
+      }
+      setShowKeyboard(true);
+      setInputText(QUICK_SALE_SAMPLE);
+      return;
+    }
+
+    sendCommandToAssistant(prompt.command, 'text');
+  };
+
+  const handleClearConversation = async () => {
+    if (!activeConversationId) {
+      setMessages([]);
+      setLastHeardSpeech('');
+      return;
+    }
+    try {
+      await api.clearConversation(activeConversationId);
+      setMessages([]);
+      setLastHeardSpeech('');
+      await refreshConversations();
+      showToast('Conversation cleared.');
+    } catch (err) {
+      setComposerError(err.message || 'Unable to clear conversation.');
+    }
+  };
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
@@ -477,6 +558,28 @@ export default function ChatbotPage() {
   };
 
   const today = overview?.today || { revenue: 0, transactionCount: 0, grossProfit: 0 };
+  const hasPendingPreview = messages.some((m) => m.type === 'sale_preview' && m.previewData);
+  const activeLanguageLabel = VOICE_LANGUAGE_LABELS[language] || 'English (IN)';
+  const liveSpeechText = interimTranscript || (isTyping ? lastHeardSpeech : '');
+
+  const voiceOrbTitle = (() => {
+    if (isTyping) return 'Processing Your Voice...';
+    if (isListening) return 'Listening... Speak Now';
+    if (isSpeaking) return 'Speaking Reply...';
+    if (hasPendingPreview) return 'Say "Confirm" or "Cancel"';
+    return speechSupported ? 'Tap the Mic & Speak' : 'Speech Unavailable in Browser';
+  })();
+
+  const voiceOrbSub = (() => {
+    if (isTyping) return 'Matching inventory, validating stock, and calculating profit.';
+    if (isListening) {
+      return 'Processes automatically when you finish speaking, or tap again to process now.';
+    }
+    if (hasPendingPreview) {
+      return 'Tap the mic and say "Yes, confirm" or "Cancel" — or ask another question.';
+    }
+    return `Speak naturally in ${activeLanguageLabel} — e.g. "I sold 5 packets of rice today".`;
+  })();
 
   return (
     <div className="chat-layout">
@@ -541,23 +644,84 @@ export default function ChatbotPage() {
         </div>
       </div>
 
-      {/* Chat Message Stream */}
+      {/* Main Voice Canvas / Conversation Stream */}
       <div className="chat-messages-scroll">
         {loadingThread ? (
           <div className="empty-state">Loading conversation history...</div>
         ) : messages.length === 0 ? (
-          <div className="chat-welcome-hero">
-            <div className="chat-welcome-badge">
-              <Sparkles size={26} />
+          <div className="voice-welcome-stage">
+            <div className="voice-stage-kicker">
+              <span className="live-pulse-dot" aria-hidden="true" />
+              <span>Voice-First AI Counter · {activeLanguageLabel}</span>
             </div>
-            <h1 style={{ fontSize: '1.95rem', fontWeight: 850, letterSpacing: '-0.03em', marginBottom: 8 }}>
-              Hello! Welcome to DukaanAI.
-            </h1>
-            <p style={{ fontSize: '1rem', color: '#64748b', maxWidth: 540, margin: '0 auto' }}>
-              Your voice-first retail assistant for{' '}
-              <strong style={{ color: '#0f172a' }}>{business?.shopName || 'your store'}</strong> is
-              ready. Pick an option below or speak a transaction.
+
+            <h1 className="voice-welcome-title">Hello! Welcome to DukaanAI.</h1>
+            <p className="voice-welcome-subtitle">
+              Your voice assistant for{' '}
+              <strong style={{ color: '#0f172a' }}>{business?.shopName || 'your store'}</strong>.
+              Just tap the big microphone in the center and speak.
             </p>
+
+            {/* Huge Centered Voice Hero Orb */}
+            <div className="voice-hero-console">
+              <div
+                className={`voice-orb-stage ${isListening ? 'listening' : ''} ${
+                  isTyping ? 'processing' : ''
+                }`}
+              >
+                <span className="voice-halo-ring ring-outer" aria-hidden="true" />
+                <span className="voice-halo-ring ring-inner" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`voice-hero-orb ${isListening ? 'listening' : ''} ${
+                    isTyping ? 'processing' : ''
+                  }`}
+                  onClick={handleVoiceToggle}
+                  disabled={isTyping}
+                  aria-label={isListening ? 'Stop listening and process speech' : 'Tap to speak'}
+                  title={isListening ? 'Tap to stop and process' : 'Tap to speak a command'}
+                >
+                  {isTyping ? (
+                    <Loader2 size={46} strokeWidth={2.2} className="voice-spin-icon" />
+                  ) : isListening ? (
+                    <MicOff size={46} strokeWidth={2.2} />
+                  ) : (
+                    <Mic size={54} strokeWidth={2.1} />
+                  )}
+                </button>
+              </div>
+
+              <div className="voice-orb-wave-wrap">
+                <VoiceWaveform levels={audioLevels} active={isListening || isSpeaking || isTyping} />
+              </div>
+
+              <div className="voice-orb-status-title">{voiceOrbTitle}</div>
+              <p className="voice-orb-status-sub">{voiceOrbSub}</p>
+
+              {(isListening || (isTyping && lastHeardSpeech)) && (
+                <div className="voice-live-transcript" role="status" aria-live="polite">
+                  <span className="voice-live-tag">
+                    {isTyping ? 'Processing Speech' : 'Hearing Live'}
+                  </span>
+                  <span className="voice-live-quote">
+                    &ldquo;{liveSpeechText || 'Listening for your voice...'}&rdquo;
+                  </span>
+                </div>
+              )}
+
+              <VoiceFeedbackAndFallback
+                speechError={speechError}
+                composerError={composerError}
+                onClearSpeechError={clearSpeechError}
+                onClearComposerError={() => setComposerError('')}
+                showKeyboard={showKeyboard}
+                onToggleKeyboard={setShowKeyboard}
+                inputText={inputText}
+                onInputChange={setInputText}
+                onSubmit={handleFormSubmit}
+                isBusy={isTyping}
+              />
+            </div>
 
             <div className="suggested-prompts-grid">
               {SUGGESTED_PROMPTS.map((item) => {
@@ -584,14 +748,14 @@ export default function ChatbotPage() {
               })}
             </div>
 
-            <div style={{ marginTop: 22 }}>
+            <div style={{ marginTop: 18 }}>
               <button
                 type="button"
                 className="lux-sample-chip"
                 onClick={() => sendCommandToAssistant(QUICK_SALE_SAMPLE, 'text')}
               >
                 <Sparkles size={14} color="#4f46e5" />
-                <span>Try sample transaction: &ldquo;{QUICK_SALE_SAMPLE}&rdquo;</span>
+                <span>Try sample spoken phrase: &ldquo;{QUICK_SALE_SAMPLE}&rdquo;</span>
                 <ArrowRight size={14} />
               </button>
             </div>
@@ -698,7 +862,7 @@ export default function ChatbotPage() {
               <div className="msg-row assistant">
                 <div className="chat-avatar assistant">AI</div>
                 <div className="msg-bubble assistant">
-                  <div className="typing-dots" aria-label="DukaanAI is typing">
+                  <div className="typing-dots" aria-label="DukaanAI is processing">
                     <span />
                     <span />
                     <span />
@@ -712,38 +876,35 @@ export default function ChatbotPage() {
         )}
       </div>
 
-      {/* Bottom Sticky Voice & Text Composer */}
-      <div className="chat-composer-dock">
-        <div className="chat-composer-inner">
-          {isListening && (
-            <div className="chat-listening-strip">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                <VoiceWaveform levels={audioLevels} active />
-                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e40af' }}>
-                  {interimTranscript
-                    ? `"${interimTranscript}"`
-                    : 'Listening... Speak your sale or question'}
-                </span>
+      {/* Centered Bottom Voice Console Dock (Shown Once Conversation Has Started) */}
+      {messages.length > 0 && (
+        <div className="chat-composer-dock voice-dock-shell">
+          <div className="chat-composer-inner">
+            {(isListening || (isTyping && lastHeardSpeech)) && (
+              <div className="chat-listening-strip voice-dock-live-strip" role="status" aria-live="polite">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <VoiceWaveform levels={audioLevels} active />
+                  <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e40af' }}>
+                    {isTyping
+                      ? `Processing: "${lastHeardSpeech}"`
+                      : interimTranscript
+                      ? `"${interimTranscript}"`
+                      : 'Listening... Speak your sale or question'}
+                  </span>
+                </div>
+                {isListening && (
+                  <button
+                    type="button"
+                    className="btn btn-danger-outline btn-sm"
+                    onClick={stopListening}
+                  >
+                    Stop &amp; Process
+                  </button>
+                )}
               </div>
-              <button
-                type="button"
-                className="btn btn-danger-outline btn-sm"
-                onClick={stopListening}
-              >
-                Stop
-              </button>
-            </div>
-          )}
+            )}
 
-          <AlertBanner tone="warning" message={speechError} onDismiss={clearSpeechError} />
-          <AlertBanner
-            tone="danger"
-            message={composerError}
-            onDismiss={() => setComposerError('')}
-          />
-
-          {messages.length > 0 && (
-            <div className="chat-quick-bar" aria-label="Quick assistant actions">
+            <div className="chat-quick-bar" aria-label="Quick voice and assistant actions">
               {SUGGESTED_PROMPTS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -760,46 +921,63 @@ export default function ChatbotPage() {
                 );
               })}
             </div>
-          )}
 
-          <form className="chat-input-bar" onSubmit={handleFormSubmit}>
-            <input
-              type="text"
-              className="chat-text-input"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder={
-                speechSupported
-                  ? 'Message DukaanAI or tap the mic to speak (e.g. "I sold 5 packets of rice")...'
-                  : 'Type a sale or business question (e.g. "I sold 5 packets of rice")...'
-              }
-              aria-label="Message DukaanAI"
-              disabled={isTyping}
+            <div className="voice-dock-center-stage">
+              <div
+                className={`voice-orb-stage dock ${isListening ? 'listening' : ''} ${
+                  isTyping ? 'processing' : ''
+                }`}
+              >
+                <span className="voice-halo-ring ring-outer" aria-hidden="true" />
+                <span className="voice-halo-ring ring-inner" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`voice-dock-orb ${isListening ? 'listening' : ''} ${
+                    isTyping ? 'processing' : ''
+                  }`}
+                  onClick={handleVoiceToggle}
+                  disabled={isTyping}
+                  aria-label={isListening ? 'Stop listening and process speech' : 'Tap to speak'}
+                  title={isListening ? 'Tap to stop and process' : 'Tap to speak voice command'}
+                >
+                  {isTyping ? (
+                    <Loader2 size={30} strokeWidth={2.2} className="voice-spin-icon" />
+                  ) : isListening ? (
+                    <MicOff size={30} strokeWidth={2.2} />
+                  ) : (
+                    <Mic size={34} strokeWidth={2.1} />
+                  )}
+                </button>
+              </div>
+
+              <div className="voice-dock-caption">
+                <strong>{voiceOrbTitle}</strong>
+                <span>
+                  {hasPendingPreview && !isListening && !isTyping
+                    ? 'Say "Yes, confirm" to save sale or "Cancel" to discard'
+                    : isListening
+                    ? 'Auto-processes when you pause speaking'
+                    : `Voice ready (${activeLanguageLabel})`}
+                </span>
+              </div>
+            </div>
+
+            <VoiceFeedbackAndFallback
+              speechError={speechError}
+              composerError={composerError}
+              onClearSpeechError={clearSpeechError}
+              onClearComposerError={() => setComposerError('')}
+              showKeyboard={showKeyboard}
+              onToggleKeyboard={setShowKeyboard}
+              inputText={inputText}
+              onInputChange={setInputText}
+              onSubmit={handleFormSubmit}
+              isBusy={isTyping}
+              compact
             />
-
-            <button
-              type="button"
-              className={`composer-mic-btn ${isListening ? 'listening' : ''}`}
-              onClick={isListening ? stopListening : startListening}
-              disabled={isTyping}
-              title={isListening ? 'Stop voice recognition' : 'Speak voice command'}
-              aria-label={isListening ? 'Stop voice recognition' : 'Start voice recognition'}
-            >
-              {isListening ? <MicOff size={18} /> : <Mic size={18} />}
-            </button>
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-sm composer-send-btn"
-              disabled={isTyping || !inputText.trim()}
-              aria-label="Send command"
-            >
-              <Send size={15} />
-              Send
-            </button>
-          </form>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
