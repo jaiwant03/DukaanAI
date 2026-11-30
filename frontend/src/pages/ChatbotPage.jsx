@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Keyboard,
+  Loader2,
   Mic,
   MicOff,
   Package,
@@ -15,6 +17,7 @@ import {
   TrendingUp,
   Volume2,
   VolumeX,
+  X,
   XCircle,
 } from 'lucide-react';
 import { api } from '../services/api';
